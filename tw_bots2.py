@@ -2,7 +2,7 @@
 tw_bots2.py — 進階版（需與 tw_bots.py 放在同一個資料夾）
 
   python tw_bots2.py                # 實戰版回測：最多持 30 檔 + 滑價 + 0050 對照 + 分時段 → results2.html
-  python tw_bots2.py --v3           # 同上，並加入「我的 V3」機器人（要下載完整 開高低收量，第一次較久）
+  python tw_bots2.py --v3           # 同上，並加入「我的 V3」機器人（要下載完整 開高低收量，第一次較久；需要族群檔 groups.csv）
   python tw_bots2.py --paper        # 每日模擬盤（含我的 V3）：盤後執行，隔天開盤價成交 → paper_dashboard.html
   python tw_bots2.py --paper-reset  # 清掉模擬盤，重新開始
   python tw_bots2.py --demo         # 用模擬資料測試回測（可搭配 --v3，不需網路）
@@ -11,9 +11,12 @@ tw_bots2.py — 進階版（需與 tw_bots.py 放在同一個資料夾）
 這是研究/模擬工具，不是投資建議，也不會替你下任何真實訂單。
 """
 import os
+import re
+import csv
 import sys
 import json
 import time
+import collections
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
@@ -47,6 +50,9 @@ V3_TP_LEVELS = [                 # (漲幅門檻, 賣出「原始部位」的比
     (0.20, 1 / 3),
 ]
 V3_COOLDOWN_DAYS = 10            # 停損出場後，幾個交易日內不再買同一檔
+V3_REQUIRE_GROUP = True          # 同族群規則：族群當天出現 V3 訊號的股票數 >= 下面門檻才可買進
+V3_MIN_GROUP_SIGNALS = 3         # （含自己）；沒有族群資料的股票不能買
+GROUP_FILES = ["groups.csv", "groups.xlsx", "紀錄999.xlsm"]   # 依序尋找族群檔
 
 
 # =====================================================================
@@ -150,6 +156,67 @@ def load_demo_ohlcv(n=None):
 
 
 # =====================================================================
+# 族群檔（沿用你 app 的格式：儲存格 [族群名] 之後的 "2330=台積電" 都屬於該族群）
+# =====================================================================
+def _read_group_rows(path):
+    low = path.lower()
+    if low.endswith(".csv"):
+        for enc in ("utf-8-sig", "cp950", "utf-8"):
+            try:
+                with open(path, encoding=enc, newline="") as f:
+                    return list(csv.reader(f))
+            except UnicodeDecodeError:
+                continue
+        raise ValueError("CSV 編碼無法辨識（請另存為 CSV UTF-8）")
+    xl = pd.ExcelFile(path, engine="openpyxl")
+    sheet = "資料庫" if "資料庫" in xl.sheet_names else xl.sheet_names[0]
+    return xl.parse(sheet, header=None, dtype=str).values.tolist()
+
+
+def _parse_group_file(path):
+    groups, current = {}, "未分類"
+    for row in _read_group_rows(path):
+        for cell in row:
+            c = str(cell).strip()
+            if not c or c == "nan":
+                continue
+            g = re.search(r"\[(.*?)\]", c)
+            if g:
+                current = g.group(1)
+                continue
+            m = re.match(r"(\d{4,6})[=|\s](.*)", c)
+            if m:
+                groups.setdefault(m.group(1), set()).add(current)
+    return groups
+
+
+def load_groups(demo_cols=None):
+    """回傳 {代號: {族群,...}}；找不到檔案回傳 None。demo 模式沒有檔案時會產生隨機族群（僅供測試）。"""
+    for p in GROUP_FILES:
+        if os.path.exists(p):
+            try:
+                g = _parse_group_file(p)
+            except Exception as e:
+                print(f"[警告] 讀取族群檔 {p} 失敗：{type(e).__name__}: {e}")
+                continue
+            if g:
+                n_g = len({x for v in g.values() for x in v})
+                print(f"族群檔 {p}：{len(g)} 檔股票、{n_g} 個族群")
+                return g
+    if demo_cols is not None:
+        rng = np.random.default_rng(1)
+        codes = [c.split(".")[0] for c in demo_cols]
+        g = {}
+        for i, c in enumerate(codes):
+            g.setdefault(c, set()).add(f"模擬族群{i // 8}")
+            if i % 5 == 0:
+                g[c].add(f"模擬族群{int(rng.integers(0, max(1, len(codes) // 8)))}")
+        print("(demo) 沒有族群檔，使用隨機模擬族群")
+        return g
+    return None
+
+
+# =====================================================================
 # 我的 V3：C1～C10 十點量價模型（向量化，對應你 app 裡的 evaluate_v3_stock_from_df）
 # =====================================================================
 def _py_round2(series):
@@ -194,7 +261,7 @@ def v3_scores(o, h, l, c, v_lots):
     return score, entry
 
 
-def simulate_v3(O, H, L, C, V, max_hold=MAX_HOLD, slip=SLIPPAGE):
+def simulate_v3(O, H, L, C, V, max_hold=MAX_HOLD, slip=SLIPPAGE, group_codes=None):
     """
     V3 回測：前一天收盤出訊號 → 隔天開盤價進場（含滑價）。
     每日收盤檢查：收盤 <= 成本*(1-10%) → 隔天開盤全賣；漲到 10/15/20% 各賣 1/3。
@@ -209,6 +276,18 @@ def simulate_v3(O, H, L, C, V, max_hold=MAX_HOLD, slip=SLIPPAGE):
         s, e = v3_scores(O[t], H[t], L[t], C[t], V[t] / 1000.0)
         score[:, j] = s.values
         entry[:, j] = e.values
+    if group_codes is not None:
+        # 同族群規則：當天族群內有 V3 訊號的檔數 >= 門檻，該族群的訊號股才可買；無族群者不能買
+        codes = [x.split(".")[0] for x in cols]
+        gnames = sorted({g for cd in codes for g in group_codes.get(cd, ())})
+        gi = {g: i for i, g in enumerate(gnames)}
+        M = np.zeros((n, len(gnames)), dtype=np.int32)
+        for j, cd in enumerate(codes):
+            for g in group_codes.get(cd, ()):
+                M[j, gi[g]] = 1
+        cnt = entry.astype(np.int32) @ M
+        grp_ok = (cnt >= V3_MIN_GROUP_SIGNALS).astype(np.int32)
+        entry = entry & ((grp_ok @ M.T) > 0)
     o, c = O.values.astype(float), C.values.astype(float)
     gain_pct = C.pct_change(fill_method=None).values * 100
     key = np.where(entry, score * 1000 + np.nan_to_num(gain_pct), -np.inf)
@@ -373,6 +452,12 @@ def load_bench(index, demo=False):
 
 def run_backtest2(demo=False, with_v3=False):
     F = None
+    groups = None
+    if with_v3 and V3_REQUIRE_GROUP and not demo:       # 先檢查族群檔，避免下載 15 分鐘後才發現缺檔
+        groups = load_groups()
+        if groups is None:
+            sys.exit("找不到族群檔（groups.csv / groups.xlsx / 紀錄999.xlsm），V3 的同族群規則無法執行。"
+                     "請上傳族群檔，或把 V3_REQUIRE_GROUP 改成 False。")
     if with_v3:
         F = load_demo_ohlcv() if demo else load_real_ohlcv()
         px = F["Close"].sort_index()
@@ -390,7 +475,10 @@ def run_backtest2(demo=False, with_v3=False):
         dailies[name], trades[name] = simulate(px, sig, score)
     if with_v3:
         print("計算 V3 十點評分與停利停損回測中...")
-        dailies[V3_NAME], trades[V3_NAME] = simulate_v3(F["Open"], F["High"], F["Low"], F["Close"], F["Volume"])
+        if V3_REQUIRE_GROUP and demo:
+            groups = load_groups(demo_cols=F["Close"].columns)
+        dailies[V3_NAME], trades[V3_NAME] = simulate_v3(
+            F["Open"], F["High"], F["Low"], F["Close"], F["Volume"], group_codes=groups)
 
     bench = load_bench(px.index, demo)
     if bench is not None:
@@ -449,7 +537,9 @@ def sample_idx(n, target=400):
 def v3_rule_text():
     tp = "、".join(f"+{lv*100:.0f}% 賣 {fr*100:.0f}%" for lv, fr in V3_TP_LEVELS)
     return (f"我的 V3：評分 ≥ {V3_MIN_SCORE} 星 + 紅K + 當日上漲進場；收盤跌破成本 -{V3_STOP_LOSS*100:.0f}% 隔天開盤全賣；"
-            f"{tp}（占原始部位）；停損後 {V3_COOLDOWN_DAYS} 個交易日不再買同一檔。")
+            f"{tp}（占原始部位）；停損後 {V3_COOLDOWN_DAYS} 個交易日不再買同一檔。"
+            + (f"同族群當天至少 {V3_MIN_GROUP_SIGNALS} 檔（含自己）同時出現訊號才可買進，沒有族群資料者不買。"
+               if V3_REQUIRE_GROUP else ""))
 
 
 def write_results2(df, curves, periods, with_v3=False):
@@ -570,7 +660,7 @@ def decide(fn, bot, close, elig, asof, equity):
             "buys": buys, "slot": equity / MAX_HOLD}
 
 
-def decide_v3(bot, F, elig, asof, equity):
+def decide_v3(bot, F, elig, asof, equity, groups=None):
     """我的 V3：先檢查持股的停損/停利，再找新的進場標的。"""
     close, opn, high, low, vol = F["Close"], F["Open"], F["High"], F["Low"], F["Volume"]
     asof_s = asof.strftime("%Y-%m-%d")
@@ -608,26 +698,53 @@ def decide_v3(bot, F, elig, asof, equity):
                 notes[t] = f"分批停利 第{stage_now}段 +{gain*100:.1f}%"
         keep.add(t)
 
-    cands = []
-    for t in elig:
-        if t in held or t not in close.columns:
-            continue
-        d = cooldown.get(t)
-        if d is not None and int((close.index > pd.Timestamp(d)).sum()) < V3_COOLDOWN_DAYS:
+    # 1) 先算今天所有標的的 V3 訊號（已持有的也算，因為它們也屬於「同族群有出來」）
+    sig = {}
+    for t in set(elig) | held:
+        if t not in close.columns:
             continue
         df = pd.DataFrame({"o": opn[t], "h": high[t], "l": low[t], "c": close[t], "v": vol[t] / 1000.0}).dropna()
         if len(df) < 100 or df.index[-1] != asof:
             continue
         score, entry = v3_scores(df["o"], df["h"], df["l"], df["c"], df["v"])
         if bool(entry.iloc[-1]):
-            g = float(df["c"].iloc[-1] / df["c"].iloc[-2] - 1) * 100
-            cands.append((int(score.iloc[-1]), g, t))
+            sig[t] = (int(score.iloc[-1]), float(df["c"].iloc[-1] / df["c"].iloc[-2] - 1) * 100)
+
+    # 2) 同族群規則
+    best_group = {}
+    if V3_REQUIRE_GROUP:
+        if not groups:
+            print("[警告] 找不到族群檔，V3 今天不進場（仍會處理停損停利）。")
+            ok = set()
+        else:
+            cnt = collections.Counter()
+            for t in sig:
+                for g in groups.get(t.split(".")[0], ()):
+                    cnt[g] += 1
+            ok = set()
+            for t in sig:
+                qual = [(cnt[g], g) for g in groups.get(t.split(".")[0], ()) if cnt[g] >= V3_MIN_GROUP_SIGNALS]
+                if qual:
+                    ok.add(t)
+                    best_group[t] = max(qual)
+    else:
+        ok = set(sig)
+
+    cands = []
+    for t in ok:
+        if t in held:
+            continue
+        d = cooldown.get(t)
+        if d is not None and int((close.index > pd.Timestamp(d)).sum()) < V3_COOLDOWN_DAYS:
+            continue
+        cands.append((sig[t][0], sig[t][1], t))
     cands.sort(reverse=True)
     free = MAX_HOLD - len(keep)
     buys = []
     for sc, g, t in cands[:max(free, 0)]:
         buys.append(t)
-        notes[t] = f"{sc}星 {g:+.1f}%"
+        bg = best_group.get(t)
+        notes[t] = f"{sc}星 {g:+.1f}%" + (f" 族群[{bg[1]}]{bg[0]}檔" if bg else "")
     return {"date": asof_s, "sells": sells, "partial": partial, "notes": notes,
             "buys": buys, "slot": equity / MAX_HOLD}
 
@@ -646,7 +763,7 @@ def _process_bot(bot, decide_fn, close, opn, last, asof_s):
     bot["pending"] = decide_fn(bot, equity)
 
 
-def paper_step(state, F, bench_close=None):
+def paper_step(state, F, bench_close=None, groups=None):
     close, opn, vol = F["Close"], F["Open"], F["Volume"]
     asof = close.index[-1]
     asof_s = asof.strftime("%Y-%m-%d")
@@ -664,7 +781,7 @@ def paper_step(state, F, bench_close=None):
         _process_bot(bot, lambda b, eq, fn=fn: decide(fn, b, close, elig, asof, eq),
                      close, opn, last, asof_s)
     vbot = state["bots"].setdefault(V3_NAME, new_bot())
-    _process_bot(vbot, lambda b, eq: decide_v3(b, F, elig, asof, eq), close, opn, last, asof_s)
+    _process_bot(vbot, lambda b, eq: decide_v3(b, F, elig, asof, eq, groups), close, opn, last, asof_s)
 
     if bench_close is not None and asof in bench_close.index:
         if not state.get("bench"):
@@ -759,7 +876,8 @@ def run_paper():
         F = {k: v.iloc[:-1] for k, v in F.items()}
     bench = load_bench(F["Close"].index)
     state = load_state()
-    if paper_step(state, F, bench):
+    groups = load_groups() if V3_REQUIRE_GROUP else None
+    if paper_step(state, F, bench, groups):
         save_state(state)
         write_paper_html(state, names)
         print(f"\n模擬盤已更新到 {state['last_processed']}。用瀏覽器打開 paper_dashboard.html 查看。")
