@@ -1,0 +1,55 @@
+name: 台股機器人每日模擬盤
+
+on:
+  schedule:
+    - cron: "0 8 * * 1-5"   # UTC 08:00 = 台灣時間 16:00，週一到週五
+  workflow_dispatch:         # 允許手動按鈕執行
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: paper-trading
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: 安裝套件
+        run: pip install -r requirements.txt
+
+      - name: 執行模擬盤
+        run: python tw_bots2.py --paper
+
+      - name: 把最新狀態存回 repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add paper_state.json paper_dashboard.html
+          git diff --cached --quiet || git commit -m "模擬盤更新 $(date -u +%F)"
+          git push
+
+      - name: 準備網頁
+        run: |
+          mkdir -p site
+          cp paper_dashboard.html site/index.html || echo "<p>尚無資料</p>" > site/index.html
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
