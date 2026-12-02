@@ -51,6 +51,7 @@ jobs:
         run: |
           mkdir -p site
           cp paper_dashboard.html site/index.html || echo "<p>尚無資料</p>" > site/index.html
+          cp results2.html site/results2.html 2>/dev/null || true
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
