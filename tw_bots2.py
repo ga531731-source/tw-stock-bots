@@ -2,9 +2,10 @@
 tw_bots2.py — 進階版（需與 tw_bots.py 放在同一個資料夾）
 
   python tw_bots2.py                # 實戰版回測：最多持 30 檔 + 滑價 + 0050 對照 + 分時段 → results2.html
-  python tw_bots2.py --paper        # 每日模擬盤：盤後執行，隔天開盤價成交 → paper_dashboard.html
+  python tw_bots2.py --v3           # 同上，並加入「我的 V3」機器人（要下載完整 開高低收量，第一次較久）
+  python tw_bots2.py --paper        # 每日模擬盤（含我的 V3）：盤後執行，隔天開盤價成交 → paper_dashboard.html
   python tw_bots2.py --paper-reset  # 清掉模擬盤，重新開始
-  python tw_bots2.py --demo         # 用模擬資料測試回測（不需網路）
+  python tw_bots2.py --demo         # 用模擬資料測試回測（可搭配 --v3，不需網路）
   加上 --refresh 可重新下載清單與歷史股價
 
 這是研究/模擬工具，不是投資建議，也不會替你下任何真實訂單。
@@ -27,11 +28,266 @@ MAX_HOLD = 30            # 每個機器人最多同時持有幾檔（每檔佔 1
 SLIPPAGE = 0.003         # 每邊滑價 0.3%（小型股可再調高）
 CASH_YIELD = 0.01        # 空手資金年利率 1%
 PAPER_FILE = "paper_state.json"
+OHLCV_CACHE = "ohlcv_cache.pkl"
+FIELDS = ["Close", "Open", "High", "Low", "Volume"]
 PERIODS = [
     ("2018–2021（含疫情崩盤）", "2018-01-01", "2021-12-31"),
     ("2022 空頭", "2022-01-01", "2022-12-31"),
     ("2023 至今", "2023-01-01", "2100-01-01"),
 ]
+
+# ====== 我的 V3 參數 ======
+V3_NAME = "🎯 我的V3（10點量價＋停利10-20%/停損10%）"
+V3_MIN_SCORE = 6                 # 評分門檻（滿分 10）
+V3_TURNOVER_E = 7.8              # C10：成交值門檻（億）
+V3_STOP_LOSS = 0.10              # 收盤跌破成本 -10% → 隔天開盤全數停損
+V3_TP_LEVELS = [                 # (漲幅門檻, 賣出「原始部位」的比例)；最後一段會賣光剩餘
+    (0.10, 1 / 3),
+    (0.15, 1 / 3),
+    (0.20, 1 / 3),
+]
+V3_COOLDOWN_DAYS = 10            # 停損出場後，幾個交易日內不再買同一檔
+
+
+# =====================================================================
+# 資料下載（開高低收量）
+# =====================================================================
+def _split_fields(raw, chunk):
+    out = {}
+    for k in FIELDS:
+        if isinstance(raw.columns, pd.MultiIndex):
+            out[k] = raw[k]
+        else:  # 只有一檔時
+            out[k] = raw[[k]].rename(columns={k: chunk[0]})
+    return out
+
+
+def download_ohlcv(tickers, start):
+    """分批下載 Close/Open/High/Low/Volume，回傳 {欄位: DataFrame(日期 x 股票)}。"""
+    import yfinance as yf
+    parts = {k: [] for k in FIELDS}
+    print(f"下載 {len(tickers)} 檔（{start} 起，分批進行，約需數分鐘）...")
+    for i in range(0, len(tickers), tb.CHUNK):
+        chunk = tickers[i:i + tb.CHUNK]
+        raw = None
+        for attempt in range(3):
+            try:
+                raw = yf.download(chunk, start=start, auto_adjust=True, progress=False,
+                                  group_by="column", threads=True)
+                break
+            except Exception as e:
+                print(f"  批次失敗（第 {attempt + 1} 次）：{e}")
+                time.sleep(5)
+        if raw is None or raw.empty:
+            continue
+        sp = _split_fields(raw, chunk)
+        for k in FIELDS:
+            parts[k].append(sp[k])
+        print(f"  已完成 {min(i + tb.CHUNK, len(tickers))}/{len(tickers)}")
+        time.sleep(1)
+    if not parts["Close"]:
+        return {k: pd.DataFrame() for k in FIELDS}
+    frames = {}
+    for k in FIELDS:
+        f = pd.concat(parts[k], axis=1)
+        f = f.loc[:, ~f.columns.duplicated()]
+        if getattr(f.index, "tz", None) is not None:
+            f.index = f.index.tz_localize(None)
+        frames[k] = f.sort_index()
+    close = frames["Close"].dropna(how="all")
+    for k in FIELDS:
+        frames[k] = frames[k].reindex(index=close.index, columns=close.columns)
+    return frames
+
+
+def download_recent(tickers, days=420):
+    start = (datetime.now() - timedelta(days=days)).strftime("%Y-%m-%d")
+    return download_ohlcv(tickers, start)
+
+
+def filter_universe(F, min_days):
+    close, vol = F["Close"], F["Volume"]
+    keep, dropped = [], {"資料不足": 0, "流動性不足": 0}
+    for t in close.columns:
+        if close[t].notna().sum() < min_days:
+            dropped["資料不足"] += 1
+            continue
+        turn = (close[t] * vol[t]).dropna().tail(60).mean()
+        if not turn >= tb.MIN_TURNOVER:
+            dropped["流動性不足"] += 1
+            continue
+        keep.append(t)
+    print(f"可用標的 {len(keep)} 檔；排除：{dropped}")
+    return {k: v[keep] for k, v in F.items()}
+
+
+def load_real_ohlcv():
+    if os.path.exists(OHLCV_CACHE) and "--refresh" not in sys.argv:
+        print("使用 OHLCV 快取（要重新下載請加 --refresh）")
+        return pd.read_pickle(OHLCV_CACHE)
+    F = download_ohlcv(tb.get_tickers(), tb.START)
+    if F["Close"].empty:
+        sys.exit("下載不到資料，請檢查網路。")
+    F = filter_universe(F, tb.MIN_DAYS)
+    pd.to_pickle(F, OHLCV_CACHE)
+    return F
+
+
+def load_demo_ohlcv(n=None):
+    n = n or tb.DEMO_N
+    rng = np.random.default_rng(42)
+    idx = pd.bdate_range("2018-01-01", "2025-12-31")
+    T = len(idx)
+    ret = rng.normal(0.0003, 0.022, (T, n))
+    close = 100 * np.exp(np.cumsum(ret, 0))
+    opn = np.vstack([close[:1], close[:-1]]) * (1 + rng.normal(0, 0.006, (T, n)))
+    high = np.maximum(opn, close) * (1 + np.abs(rng.normal(0, 0.008, (T, n))))
+    low = np.minimum(opn, close) * (1 - np.abs(rng.normal(0, 0.008, (T, n))))
+    vol = rng.lognormal(15.5, 0.5, (T, n)) * (1 + 2 * np.abs(ret) / 0.022)
+    cols = [f"{1000 + i}.TW" for i in range(n)]
+    F = {"Close": close, "Open": opn, "High": high, "Low": low, "Volume": vol}
+    return {k: pd.DataFrame(v, index=idx, columns=cols) for k, v in F.items()}
+
+
+# =====================================================================
+# 我的 V3：C1～C10 十點量價模型（向量化，對應你 app 裡的 evaluate_v3_stock_from_df）
+# =====================================================================
+def _py_round2(series):
+    """用 Python 內建 round（和你 app 的停損/目標價算法一致），避免 pandas round 在半分錢邊界差 0.01。"""
+    return pd.Series([round(x, 2) for x in series.values.tolist()], index=series.index)
+
+
+def v3_scores(o, h, l, c, v_lots):
+    """回傳 (評分 Series, 進場訊號 Series)。v_lots 為「張」。進場＝評分達標 + 紅K + 當日上漲。"""
+    o, h, l, c = o.round(2), h.round(2), l.round(2), c.round(2)
+    ma25 = c.rolling(25).mean()
+    ma60 = c.rolling(60).mean()
+    vma5 = v_lots.rolling(5).mean()
+    vma60 = v_lots.rolling(60).mean()
+    low9, high9 = l.rolling(9).min(), h.rolling(9).max()
+    rsv = ((c - low9) / (high9 - low9 + 1e-9) * 100).fillna(50)
+    k = rsv.ewm(com=2, adjust=False).mean()
+    dif = c.ewm(span=12, adjust=False).mean() - c.ewm(span=26, adjust=False).mean()
+    macd_hist = dif - dif.ewm(span=9, adjust=False).mean()
+    high20 = h.rolling(20).max()
+
+    low5 = l.rolling(5).min() * 0.99
+    stop = _py_round2(pd.Series(np.maximum(ma25.values, low5.values), index=c.index))
+    risk = (c - stop) / c
+    target = _py_round2(c + (c - stop) * 2.5)
+    amt_e = c * v_lots / 100000.0
+
+    conds = [
+        c >= ma25,                                              # C1 站上 25MA
+        vma5 > vma60,                                           # C2 5MV > 60MV
+        v_lots >= vma5 * 0.95,                                  # C3 當日量 >= 5MV 的 95%
+        ma60 > ma60.shift(4),                                   # C4 季線走揚
+        c >= high20.shift(1) * 0.985,                           # C5 逼近/突破 20 日高
+        k >= 60,                                                # C6 K >= 60
+        macd_hist > macd_hist.shift(1),                         # C7 MACD 柱放大
+        (risk >= 0.01) & (risk <= 0.075),                       # C8 停損幅度 1%~7.5%
+        (c > stop) & ((target - c) / (c - stop + 1e-9) >= 2.49),  # C9 風報比
+        amt_e >= V3_TURNOVER_E,                                 # C10 成交值 >= 7.8 億
+    ]
+    score = sum(x.astype(int) for x in conds)
+    entry = (score >= V3_MIN_SCORE) & (c > o) & (c > c.shift(1))
+    return score, entry
+
+
+def simulate_v3(O, H, L, C, V, max_hold=MAX_HOLD, slip=SLIPPAGE):
+    """
+    V3 回測：前一天收盤出訊號 → 隔天開盤價進場（含滑價）。
+    每日收盤檢查：收盤 <= 成本*(1-10%) → 隔天開盤全賣；漲到 10/15/20% 各賣 1/3。
+    停損後 V3_COOLDOWN_DAYS 個交易日內不再買同一檔。每檔固定 1/max_hold 資金，
+    部分賣出的資金當現金，要等該檔完全出場才釋出新的持股名額。
+    """
+    cols = C.columns
+    n, T = len(cols), len(C)
+    score = np.zeros((T, n))
+    entry = np.zeros((T, n), bool)
+    for j, t in enumerate(cols):
+        s, e = v3_scores(O[t], H[t], L[t], C[t], V[t] / 1000.0)
+        score[:, j] = s.values
+        entry[:, j] = e.values
+    o, c = O.values.astype(float), C.values.astype(float)
+    gain_pct = C.pct_change(fill_method=None).values * 100
+    key = np.where(entry, score * 1000 + np.nan_to_num(gain_pct), -np.inf)
+
+    tp_lv = np.array([lv for lv, _ in V3_TP_LEVELS])
+    cum0 = np.concatenate([[0.0], np.cumsum([f for _, f in V3_TP_LEVELS])])
+
+    held = np.zeros(n, bool)
+    cost = np.zeros(n)
+    frac = np.zeros(n)                       # 剩餘部位佔原始部位的比例
+    stage = np.zeros(n, int)                 # 已觸發的停利段數
+    cool = np.full(n, -1, dtype=int)         # 該 index 之後才可再進場
+    pend_stop = np.zeros(n, bool)
+    pend_tp = np.zeros(n)
+    pend_buy = np.zeros(n, bool)
+    pend_key = np.full(n, -np.inf)
+    daily = np.zeros(T)
+    n_buys = 0
+
+    with np.errstate(all="ignore"):
+        for t in range(1, T):
+            pc, ot, ct = c[t - 1], o[t], c[t]
+            can = np.isfinite(ot) & (ot > 0)
+            ok_pc = np.isfinite(pc) & (pc > 0)
+            pend_stop &= held
+            pend_tp = np.where(held, pend_tp, 0.0)
+
+            # 1) 開盤賣出前一天決定的單
+            sell_all = held & pend_stop & can
+            sell_part = held & ~pend_stop & (pend_tp > 0) & can
+            sold = np.where(sell_all, frac, np.where(sell_part, np.minimum(pend_tp, frac), 0.0))
+            gap = np.where(sold > 0, sold * (ot * (1 - slip) / np.where(ok_pc, pc, np.nan) - 1), 0.0)
+            gap = np.nan_to_num(gap)
+            pend_stop = pend_stop & ~sell_all
+            pend_tp = np.where(sell_all | sell_part, 0.0, pend_tp)
+            frac_rem = frac - sold
+            frac_rem = np.where(frac_rem < 1e-6, 0.0, frac_rem)
+            stay = held & (frac_rem > 0)
+            ret_cont = np.where(stay & np.isfinite(ct) & ok_pc, frac_rem * (ct / pc - 1), 0.0)
+
+            # 2) 開盤買進前一天的訊號
+            free = max_hold - int(stay.sum())
+            new = np.zeros(n, bool)
+            if free > 0:
+                cand = np.where(pend_buy & ~stay & can & np.isfinite(ct) & (cool <= t))[0]
+                if len(cand):
+                    new[cand[np.argsort(-pend_key[cand])[:free]]] = True
+            entry_px = ot * (1 + slip)
+            ret_new = np.where(new, ct / entry_px - 1, 0.0)
+            cost = np.where(new, entry_px, cost)
+            frac = np.where(new, 1.0, np.where(stay, frac_rem, 0.0))
+            stage = np.where(new, 0, stage)
+            pend_stop = pend_stop & ~new
+            pend_tp = np.where(new, 0.0, pend_tp)
+            held = stay | new
+            nb = int(new.sum())
+            n_buys += nb
+
+            trade_cost = sold.sum() * tb.SELL_FEE + nb * tb.BUY_FEE
+            cash_slots = (max_hold - int(held.sum())) + float((1 - frac[held]).sum())
+            daily[t] = ((ret_cont.sum() + ret_new.sum() + gap.sum() - trade_cost) / max_hold
+                        + cash_slots / max_hold * CASH_YIELD / 252)
+
+            # 3) 收盤後：檢查停損 / 停利，產生隔天要執行的單
+            valid = held & np.isfinite(ct)
+            g = np.where(valid, ct / cost - 1, 0.0)
+            stop_hit = valid & (g <= -V3_STOP_LOSS)
+            stage_now = np.zeros(n, int)
+            for lv in tp_lv:
+                stage_now += (g >= lv).astype(int)
+            tp_trig = valid & ~stop_hit & (stage_now > stage)
+            sell_frac = cum0[stage_now] - cum0[stage]
+            pend_tp = np.where(tp_trig, pend_tp + sell_frac, pend_tp)
+            stage = np.where(tp_trig, stage_now, stage)
+            pend_stop = pend_stop | stop_hit
+            cool = np.where(stop_hit, t + 1 + V3_COOLDOWN_DAYS, cool)
+            pend_buy = entry[t].copy()
+            pend_key = key[t].copy()
+    return pd.Series(daily, index=C.index), n_buys
 
 
 # =====================================================================
@@ -115,11 +371,16 @@ def load_bench(index, demo=False):
         return None
 
 
-def run_backtest2(demo=False):
-    data = tb.load_demo() if demo else tb.load_real()
-    if not data:
-        sys.exit("沒有抓到任何資料。")
-    px = pd.DataFrame(data).sort_index()
+def run_backtest2(demo=False, with_v3=False):
+    F = None
+    if with_v3:
+        F = load_demo_ohlcv() if demo else load_real_ohlcv()
+        px = F["Close"].sort_index()
+    else:
+        data = tb.load_demo() if demo else tb.load_real()
+        if not data:
+            sys.exit("沒有抓到任何資料。")
+        px = pd.DataFrame(data).sort_index()
     print(f"\n{px.shape[1]} 檔標的，{px.index[0].date()} ~ {px.index[-1].date()}")
     score = px.ffill().pct_change(60, fill_method=None)
     sigs = build_signals(px)
@@ -127,6 +388,9 @@ def run_backtest2(demo=False):
     dailies, trades = {}, {}
     for name, sig in sigs.items():
         dailies[name], trades[name] = simulate(px, sig, score)
+    if with_v3:
+        print("計算 V3 十點評分與停利停損回測中...")
+        dailies[V3_NAME], trades[V3_NAME] = simulate_v3(F["Open"], F["High"], F["Low"], F["Close"], F["Volume"])
 
     bench = load_bench(px.index, demo)
     if bench is not None:
@@ -182,7 +446,13 @@ def sample_idx(n, target=400):
     return idx
 
 
-def write_results2(df, curves, periods):
+def v3_rule_text():
+    tp = "、".join(f"+{lv*100:.0f}% 賣 {fr*100:.0f}%" for lv, fr in V3_TP_LEVELS)
+    return (f"我的 V3：評分 ≥ {V3_MIN_SCORE} 星 + 紅K + 當日上漲進場；收盤跌破成本 -{V3_STOP_LOSS*100:.0f}% 隔天開盤全賣；"
+            f"{tp}（占原始部位）；停損後 {V3_COOLDOWN_DAYS} 個交易日不再買同一檔。")
+
+
+def write_results2(df, curves, periods, with_v3=False):
     any_curve = next(iter(curves.values()))
     idx = sample_idx(len(any_curve))
     labels = [any_curve.index[i].strftime("%Y-%m-%d") for i in idx]
@@ -200,11 +470,12 @@ def write_results2(df, curves, periods):
             cells += "<td>—</td>" if st is None else (
                 f"<td>{st['報酬']*100:.0f}% <span class='note'>(回撤 {st['最大回撤']*100:.0f}%, 夏普 {st['夏普']:.2f})</span></td>")
         rows2 += f"<tr><td>{n}</td>{cells}</tr>"
+    v3_note = f"<p class='note'>{v3_rule_text()} 停損以收盤價判斷、隔天開盤成交，跳空時實際虧損可能超過 10%。</p>" if with_v3 else ""
     html = f"""<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>台股機器人實戰版</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script><style>{CSS}</style>
 <h2>台股機器人績效排行榜（實戰版）</h2>
 <p class="note">每個機器人最多同時持有 {MAX_HOLD} 檔（每檔 1/{MAX_HOLD} 資金），已計入手續費、證交稅、單邊滑價 {SLIPPAGE*100:.1f}%，空手資金年息 {CASH_YIELD*100:.0f}%。
-同時有訊號太多時，挑 60 日動能最強的。</p>
+同時有訊號太多時，其他機器人挑 60 日動能最強的；V3 依評分與漲幅排序。</p>{v3_note}
 <table><tr><th>機器人</th><th>總報酬</th><th>年化</th><th>最大回撤</th><th>夏普</th><th>買進次數</th></tr>{rows1}</table>
 <h3>分時段表現</h3><table><tr><th>機器人</th>{head2}</tr>{rows2}</table>
 <h3>資金曲線</h3><canvas id="c" height="120"></canvas>
@@ -218,49 +489,6 @@ def write_results2(df, curves, periods):
 # =====================================================================
 # 第 3 部分：每日模擬盤（盤後產生訂單，隔天開盤價成交）
 # =====================================================================
-def _split_ohlcv(raw, chunk):
-    out = {}
-    for k in ["Close", "Open", "Volume"]:
-        if isinstance(raw.columns, pd.MultiIndex):
-            out[k] = raw[k]
-        else:
-            out[k] = raw[[k]].rename(columns={k: chunk[0]})
-    return out
-
-
-def download_recent(tickers, days=420):
-    import yfinance as yf
-    start = (datetime.now() - timedelta(days=days)).strftime("%Y-%m-%d")
-    parts = {"Close": [], "Open": [], "Volume": []}
-    print(f"下載最近 {days} 天資料：{len(tickers)} 檔（分批，約需數分鐘）...")
-    for i in range(0, len(tickers), tb.CHUNK):
-        chunk = tickers[i:i + tb.CHUNK]
-        raw = None
-        for attempt in range(3):
-            try:
-                raw = yf.download(chunk, start=start, auto_adjust=True, progress=False,
-                                  group_by="column", threads=True)
-                break
-            except Exception as e:
-                print(f"  批次失敗（第 {attempt + 1} 次）：{e}")
-                time.sleep(5)
-        if raw is None or raw.empty:
-            continue
-        sp = _split_ohlcv(raw, chunk)
-        for k in parts:
-            parts[k].append(sp[k])
-        print(f"  已完成 {min(i + tb.CHUNK, len(tickers))}/{len(tickers)}")
-        time.sleep(1)
-    frames = []
-    for k in ["Close", "Open", "Volume"]:
-        f = pd.concat(parts[k], axis=1)
-        f = f.loc[:, ~f.columns.duplicated()]
-        if getattr(f.index, "tz", None) is not None:
-            f.index = f.index.tz_localize(None)
-        frames.append(f.dropna(how="all").sort_index())
-    return frames
-
-
 def new_bot():
     return {"cash": float(tb.INIT_CASH), "positions": {}, "pending": None,
             "equity_hist": {}, "trades": []}
@@ -268,6 +496,7 @@ def new_bot():
 
 def fill_orders(bot, pend, opn_row, date_s, slip=SLIPPAGE):
     """用成交日的開盤價成交：先賣後買。停牌/沒開盤價的單直接略過。"""
+    notes = pend.get("notes") or {}
     for t in pend["sells"]:
         pos = bot["positions"].get(t)
         p = opn_row.get(t, np.nan)
@@ -279,8 +508,27 @@ def fill_orders(bot, pend, opn_row, date_s, slip=SLIPPAGE):
         bot["cash"] += gross - fee
         pnl = gross - fee - pos["shares"] * pos["cost"] * (1 + tb.BUY_FEE)
         bot["trades"].append({"date": date_s, "side": "賣", "ticker": t, "shares": pos["shares"],
-                              "price": round(px_, 2), "pnl": round(pnl)})
+                              "price": round(px_, 2), "pnl": round(pnl), "note": notes.get(t, "")})
         del bot["positions"][t]
+    for t, (n_sell, new_stage) in (pend.get("partial") or {}).items():
+        pos = bot["positions"].get(t)
+        p = opn_row.get(t, np.nan)
+        if pos is None or not (p > 0):
+            continue
+        n = min(int(n_sell), pos["shares"])
+        if n <= 0:
+            continue
+        px_ = float(p) * (1 - slip)
+        gross = n * px_
+        fee = gross * tb.SELL_FEE
+        bot["cash"] += gross - fee
+        pnl = gross - fee - n * pos["cost"] * (1 + tb.BUY_FEE)
+        bot["trades"].append({"date": date_s, "side": "賣", "ticker": t, "shares": n,
+                              "price": round(px_, 2), "pnl": round(pnl), "note": notes.get(t, "")})
+        pos["shares"] -= n
+        pos["stage"] = int(new_stage)
+        if pos["shares"] <= 0:
+            del bot["positions"][t]
     for t in pend["buys"]:
         p = opn_row.get(t, np.nan)
         if not (p > 0) or t in bot["positions"]:
@@ -292,13 +540,13 @@ def fill_orders(bot, pend, opn_row, date_s, slip=SLIPPAGE):
             continue
         cost = shares * px_
         bot["cash"] -= cost * (1 + tb.BUY_FEE)
-        bot["positions"][t] = {"shares": shares, "cost": px_}
+        bot["positions"][t] = {"shares": shares, "cost": px_, "orig": shares, "stage": 0}
         bot["trades"].append({"date": date_s, "side": "買", "ticker": t, "shares": shares,
-                              "price": round(px_, 2), "pnl": None})
+                              "price": round(px_, 2), "pnl": None, "note": notes.get(t, "")})
 
 
 def decide(fn, bot, close, elig, asof, equity):
-    """依最新收盤算訊號，產生明天開盤要執行的訂單。"""
+    """依最新收盤算訊號，產生明天開盤要執行的訂單（原本 5 個機器人）。"""
     held = set(bot["positions"])
     sells, keep, cands = [], set(), []
     for t in close.columns:
@@ -318,11 +566,88 @@ def decide(fn, bot, close, elig, asof, equity):
     free = MAX_HOLD - len(keep)
     cands.sort(reverse=True)
     buys = [t for _, t in cands[:max(free, 0)]]
-    return {"date": asof.strftime("%Y-%m-%d"), "sells": sells, "buys": buys,
-            "slot": equity / MAX_HOLD}
+    return {"date": asof.strftime("%Y-%m-%d"), "sells": sells, "partial": {}, "notes": {},
+            "buys": buys, "slot": equity / MAX_HOLD}
 
 
-def paper_step(state, close, opn, vol, bench_close=None):
+def decide_v3(bot, F, elig, asof, equity):
+    """我的 V3：先檢查持股的停損/停利，再找新的進場標的。"""
+    close, opn, high, low, vol = F["Close"], F["Open"], F["High"], F["Low"], F["Volume"]
+    asof_s = asof.strftime("%Y-%m-%d")
+    cooldown = bot.setdefault("cooldown", {})
+    held = set(bot["positions"])
+    sells, partial, notes, keep = [], {}, {}, set()
+
+    for t in held:
+        pos = bot["positions"][t]
+        s = close[t].dropna() if t in close.columns else pd.Series(dtype=float)
+        if len(s) == 0 or s.index[-1] != asof:       # 今天沒報價 → 不動作
+            keep.add(t)
+            continue
+        gain = float(s.iloc[-1]) / pos["cost"] - 1
+        if gain <= -V3_STOP_LOSS:
+            sells.append(t)
+            notes[t] = f"停損 {gain*100:.1f}%"
+            cooldown[t] = asof_s
+            continue
+        stage_done = int(pos.get("stage", 0))
+        stage_now = sum(gain >= lv for lv, _ in V3_TP_LEVELS)
+        if stage_now > stage_done:
+            if stage_now >= len(V3_TP_LEVELS):
+                sells.append(t)
+                notes[t] = f"停利(最後一段) +{gain*100:.1f}%"
+                continue
+            portion = sum(fr for _, fr in V3_TP_LEVELS[stage_done:stage_now])
+            n_sell = int(round(pos.get("orig", pos["shares"]) * portion))
+            if n_sell >= pos["shares"]:
+                sells.append(t)
+                notes[t] = f"停利 +{gain*100:.1f}%（全賣）"
+                continue
+            if n_sell > 0:
+                partial[t] = [n_sell, stage_now]
+                notes[t] = f"分批停利 第{stage_now}段 +{gain*100:.1f}%"
+        keep.add(t)
+
+    cands = []
+    for t in elig:
+        if t in held or t not in close.columns:
+            continue
+        d = cooldown.get(t)
+        if d is not None and int((close.index > pd.Timestamp(d)).sum()) < V3_COOLDOWN_DAYS:
+            continue
+        df = pd.DataFrame({"o": opn[t], "h": high[t], "l": low[t], "c": close[t], "v": vol[t] / 1000.0}).dropna()
+        if len(df) < 100 or df.index[-1] != asof:
+            continue
+        score, entry = v3_scores(df["o"], df["h"], df["l"], df["c"], df["v"])
+        if bool(entry.iloc[-1]):
+            g = float(df["c"].iloc[-1] / df["c"].iloc[-2] - 1) * 100
+            cands.append((int(score.iloc[-1]), g, t))
+    cands.sort(reverse=True)
+    free = MAX_HOLD - len(keep)
+    buys = []
+    for sc, g, t in cands[:max(free, 0)]:
+        buys.append(t)
+        notes[t] = f"{sc}星 {g:+.1f}%"
+    return {"date": asof_s, "sells": sells, "partial": partial, "notes": notes,
+            "buys": buys, "slot": equity / MAX_HOLD}
+
+
+def _process_bot(bot, decide_fn, close, opn, last, asof_s):
+    pend = bot.get("pending")
+    if pend and pend["date"] < asof_s:
+        later = close.index[close.index > pd.Timestamp(pend["date"])]
+        if len(later):
+            fill_orders(bot, pend, opn.loc[later[0]], later[0].strftime("%Y-%m-%d"))
+            bot["pending"] = None
+    equity = bot["cash"] + sum(
+        p["shares"] * (float(last.get(t)) if pd.notna(last.get(t, np.nan)) else p["cost"])
+        for t, p in bot["positions"].items())
+    bot["equity_hist"][asof_s] = round(equity)
+    bot["pending"] = decide_fn(bot, equity)
+
+
+def paper_step(state, F, bench_close=None):
+    close, opn, vol = F["Close"], F["Open"], F["Volume"]
     asof = close.index[-1]
     asof_s = asof.strftime("%Y-%m-%d")
     if state.get("last_processed") == asof_s:
@@ -336,17 +661,11 @@ def paper_step(state, close, opn, vol, bench_close=None):
         if fn is tb.s_buy_hold:
             continue
         bot = state["bots"].setdefault(name, new_bot())
-        pend = bot.get("pending")
-        if pend and pend["date"] < asof_s:
-            later = close.index[close.index > pd.Timestamp(pend["date"])]
-            if len(later):
-                fill_orders(bot, pend, opn.loc[later[0]], later[0].strftime("%Y-%m-%d"))
-                bot["pending"] = None
-        equity = bot["cash"] + sum(
-            p["shares"] * (float(last.get(t)) if pd.notna(last.get(t, np.nan)) else p["cost"])
-            for t, p in bot["positions"].items())
-        bot["equity_hist"][asof_s] = round(equity)
-        bot["pending"] = decide(fn, bot, close, elig, asof, equity)
+        _process_bot(bot, lambda b, eq, fn=fn: decide(fn, b, close, elig, asof, eq),
+                     close, opn, last, asof_s)
+    vbot = state["bots"].setdefault(V3_NAME, new_bot())
+    _process_bot(vbot, lambda b, eq: decide_v3(b, F, elig, asof, eq), close, opn, last, asof_s)
+
     if bench_close is not None and asof in bench_close.index:
         if not state.get("bench"):
             state["bench"] = {"base": float(bench_close.loc[asof]), "hist": {}}
@@ -389,32 +708,36 @@ def write_paper_html(state, names):
         board.append((eq, n, b))
     for i, (eq, n, b) in enumerate(sorted(board, key=lambda x: -x[0]), 1):
         ret = eq / tb.INIT_CASH - 1
-        rows += (f"<tr><td>{i}. {n}</td><td>{eq:,.0f}</td><td>{ret*100:+.2f}%</td>"
+        first = next(iter(b["equity_hist"]), "")
+        rows += (f"<tr><td>{i}. {n}<br><span class='note'>從 {first} 開始</span></td><td>{eq:,.0f}</td><td>{ret*100:+.2f}%</td>"
                  f"<td>{len(b['positions'])}</td><td>{b['cash']:,.0f}</td><td>{len(b['trades'])}</td></tr>")
         p = b.get("pending")
         if p:
+            part = "、".join(f"{nm(t)}×{v[0]}股" for t, v in (p.get("partial") or {}).items()) or "—"
             pend_rows += (f"<tr><td>{n}</td><td style='text-align:left'>買：{'、'.join(nm(t) for t in p['buys']) or '—'}"
-                          f"<br>賣：{'、'.join(nm(t) for t in p['sells']) or '—'}</td></tr>")
+                          f"<br>賣：{'、'.join(nm(t) for t in p['sells']) or '—'}"
+                          f"<br>分批停利：{part}</td></tr>")
         held_rows += (f"<tr><td>{n}</td><td style='text-align:left'>"
                       f"{'、'.join(nm(t) for t in b['positions']) or '（空手）'}</td></tr>")
         alltr += [dict(t, bot=n) for t in b["trades"]]
     alltr.sort(key=lambda x: x["date"], reverse=True)
     tr_rows = "".join(
         f"<tr><td>{t['date']}</td><td>{t['bot']}</td><td>{t['side']}</td><td>{nm(t['ticker'])}</td>"
-        f"<td>{t['shares']}</td><td>{t['price']}</td><td>{'' if t['pnl'] is None else format(t['pnl'], ',')}</td></tr>"
+        f"<td>{t['shares']}</td><td>{t['price']}</td><td>{'' if t['pnl'] is None else format(t['pnl'], ',')}</td>"
+        f"<td style='text-align:left'>{t.get('note', '')}</td></tr>"
         for t in alltr[:40])
     html = f"""<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>台股機器人模擬盤</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script><style>{CSS}</style>
 <h2>台股機器人每日模擬盤</h2>
 <p class="note">起始日 {state.get('start_date')}，最近更新 {state.get('last_processed')}。每個機器人 {tb.INIT_CASH:,} 模擬資金，最多 {MAX_HOLD} 檔；
-盤後產生訂單，隔天開盤價（含滑價 {SLIPPAGE*100:.1f}%、手續費、證交稅）成交。這是前瞻模擬，不會下真實單。</p>
+盤後產生訂單，隔天開盤價（含滑價 {SLIPPAGE*100:.1f}%、手續費、證交稅）成交。這是前瞻模擬，不會下真實單。<br>{v3_rule_text()}</p>
 <table><tr><th>機器人</th><th>目前權益</th><th>報酬</th><th>持股數</th><th>現金</th><th>成交筆數</th></tr>{rows}</table>
 <canvas id="c" height="110"></canvas>
 <h3>明天開盤預計執行</h3><table>{pend_rows}</table>
 <h3>目前持股</h3><table>{held_rows}</table>
 <h3>最近成交（最多 40 筆）</h3>
-<table><tr><th>日期</th><th>機器人</th><th>買賣</th><th>股票</th><th>股數</th><th>成交價</th><th>損益</th></tr>{tr_rows}</table>
-<p class="note">資料來自 Yahoo Finance（還原股價，股息以還原價近似）。累積幾個月之後，這份績效才有參考價值。</p>
+<table><tr><th>日期</th><th>機器人</th><th>買賣</th><th>股票</th><th>股數</th><th>成交價</th><th>損益</th><th>備註</th></tr>{tr_rows}</table>
+<p class="note">資料來自 Yahoo Finance（還原股價，股息以還原價近似）。累積幾個月之後，這份績效才有參考價值。後來才加入的機器人，曲線會從加入那天才開始。</p>
 {chart_script('c', dates, datasets)}</html>"""
     with open("paper_dashboard.html", "w", encoding="utf-8") as f:
         f.write(html)
@@ -426,17 +749,17 @@ def run_paper():
     if os.path.exists("stock_list.csv"):
         sl = pd.read_csv("stock_list.csv", dtype=str)
         names = dict(zip(sl["ticker"], sl["name"]))
-    close, opn, vol = download_recent(tickers)
-    if close.empty:
+    F = download_recent(tickers)
+    if F["Close"].empty:
         sys.exit("下載不到資料，請檢查網路。")
     # 如果現在還沒收盤，今天那根 K 棒是不完整的，要丟掉
     now_tw = datetime.now(timezone.utc) + timedelta(hours=8)
-    if close.index[-1].date() == now_tw.date() and now_tw.hour * 60 + now_tw.minute < 14 * 60 + 30:
+    if F["Close"].index[-1].date() == now_tw.date() and now_tw.hour * 60 + now_tw.minute < 14 * 60 + 30:
         print("目前還沒收盤（或資料未完整），忽略今天的資料。")
-        close, opn, vol = close.iloc[:-1], opn.iloc[:-1], vol.iloc[:-1]
-    bench = load_bench(close.index)
+        F = {k: v.iloc[:-1] for k, v in F.items()}
+    bench = load_bench(F["Close"].index)
     state = load_state()
-    if paper_step(state, close, opn, vol, bench):
+    if paper_step(state, F, bench):
         save_state(state)
         write_paper_html(state, names)
         print(f"\n模擬盤已更新到 {state['last_processed']}。用瀏覽器打開 paper_dashboard.html 查看。")
@@ -444,7 +767,7 @@ def run_paper():
             eq = list(b["equity_hist"].values())[-1]
             p = b["pending"]
             print(f"  {n}: 權益 {eq:,.0f}（{(eq / tb.INIT_CASH - 1) * 100:+.2f}%），持股 {len(b['positions'])}，"
-                  f"明天預計 買 {len(p['buys'])} / 賣 {len(p['sells'])}")
+                  f"明天預計 買 {len(p['buys'])} / 賣 {len(p['sells'])} / 分批停利 {len(p.get('partial') or {})}")
     else:
         print(f"已經是最新（{state['last_processed']}），今天沒有新的交易日資料。")
 
@@ -458,6 +781,7 @@ if __name__ == "__main__":
     elif "--paper" in sys.argv:
         run_paper()
     else:
-        res, cur, per = run_backtest2("--demo" in sys.argv)
+        v3 = "--v3" in sys.argv
+        res, cur, per = run_backtest2("--demo" in sys.argv, v3)
         board = print_backtest2(res, per)
-        write_results2(board, cur, per)
+        write_results2(board, cur, per, with_v3=v3)
