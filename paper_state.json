@@ -1,232 +1,2412 @@
 {
  "start_date": "2026-12-01",
- "last_processed": "2026-12-01",
+ "last_processed": "2026-12-02",
  "bots": {
   "🤖 均線黃金交叉 20/60": {
-   "cash": 1000000.0,
-   "positions": {},
+   "cash": 2029.8658318098169,
+   "positions": {
+    "2466.TW": {
+     "shares": 71,
+     "cost": 468.40099999999995,
+     "orig": 71,
+     "stage": 0
+    },
+    "8099.TWO": {
+     "shares": 170,
+     "cost": 195.0835,
+     "orig": 170,
+     "stage": 0
+    },
+    "4174.TWO": {
+     "shares": 460,
+     "cost": 72.216,
+     "orig": 460,
+     "stage": 0
+    },
+    "2033.TW": {
+     "shares": 501,
+     "cost": 66.3985969390869,
+     "orig": 501,
+     "stage": 0
+    },
+    "6925.TWO": {
+     "shares": 242,
+     "cost": 137.41099999999997,
+     "orig": 242,
+     "stage": 0
+    },
+    "2468.TW": {
+     "shares": 460,
+     "cost": 72.216,
+     "orig": 460,
+     "stage": 0
+    },
+    "6957.TW": {
+     "shares": 72,
+     "cost": 459.37399999999997,
+     "orig": 72,
+     "stage": 0
+    },
+    "6140.TWO": {
+     "shares": 912,
+     "cost": 36.459048469543454,
+     "orig": 912,
+     "stage": 0
+    },
+    "6751.TWO": {
+     "shares": 358,
+     "cost": 92.77749999999999,
+     "orig": 358,
+     "stage": 0
+    },
+    "5230.TWO": {
+     "shares": 967,
+     "cost": 34.40289923477172,
+     "orig": 967,
+     "stage": 0
+    },
+    "6708.TWO": {
+     "shares": 448,
+     "cost": 74.222,
+     "orig": 448,
+     "stage": 0
+    },
+    "6870.TWO": {
+     "shares": 57,
+     "cost": 579.7339999999999,
+     "orig": 57,
+     "stage": 0
+    },
+    "6199.TWO": {
+     "shares": 190,
+     "cost": 175.02349999999998,
+     "orig": 190,
+     "stage": 0
+    },
+    "3609.TWO": {
+     "shares": 1005,
+     "cost": 33.099,
+     "orig": 1005,
+     "stage": 0
+    },
+    "6148.TWO": {
+     "shares": 646,
+     "cost": 51.453899234771725,
+     "orig": 646,
+     "stage": 0
+    },
+    "1569.TWO": {
+     "shares": 387,
+     "cost": 85.95709693908691,
+     "orig": 387,
+     "stage": 0
+    },
+    "8089.TWO": {
+     "shares": 1067,
+     "cost": 31.193300382614133,
+     "orig": 1067,
+     "stage": 0
+    },
+    "5013.TWO": {
+     "shares": 643,
+     "cost": 51.75479846954345,
+     "orig": 643,
+     "stage": 0
+    },
+    "6221.TWO": {
+     "shares": 849,
+     "cost": 39.16714923477173,
+     "orig": 849,
+     "stage": 0
+    },
+    "6590.TWO": {
+     "shares": 349,
+     "cost": 95.18470153045654,
+     "orig": 349,
+     "stage": 0
+    },
+    "2355.TW": {
+     "shares": 447,
+     "cost": 74.4225969390869,
+     "orig": 447,
+     "stage": 0
+    },
+    "6672.TW": {
+     "shares": 74,
+     "cost": 443.82749999999993,
+     "orig": 74,
+     "stage": 0
+    },
+    "6108.TW": {
+     "shares": 880,
+     "cost": 37.81310076522827,
+     "orig": 880,
+     "stage": 0
+    },
+    "5202.TWO": {
+     "shares": 1737,
+     "cost": 19.157300382614135,
+     "orig": 1737,
+     "stage": 0
+    },
+    "7765.TW": {
+     "shares": 93,
+     "cost": 355.06199999999995,
+     "orig": 93,
+     "stage": 0
+    },
+    "9933.TW": {
+     "shares": 552,
+     "cost": 60.28029846954345,
+     "orig": 552,
+     "stage": 0
+    },
+    "6225.TW": {
+     "shares": 389,
+     "cost": 85.4555969390869,
+     "orig": 389,
+     "stage": 0
+    },
+    "6614.TW": {
+     "shares": 626,
+     "cost": 53.15899999999999,
+     "orig": 626,
+     "stage": 0
+    },
+    "3285.TWO": {
+     "shares": 525,
+     "cost": 63.389600765228266,
+     "orig": 525,
+     "stage": 0
+    },
+    "7767.TWO": {
+     "shares": 484,
+     "cost": 68.70549999999999,
+     "orig": 484,
+     "stage": 0
+    }
+   },
    "pending": {
-    "date": "2026-12-01",
-    "sells": [],
-    "buys": [
-     "2466.TW",
-     "8099.TWO",
-     "4174.TWO",
-     "2033.TW",
-     "6925.TWO",
-     "2468.TW",
-     "6957.TW",
-     "6140.TWO",
-     "6751.TWO",
-     "5230.TWO",
-     "6708.TWO",
-     "6870.TWO",
-     "6199.TWO",
-     "3609.TWO",
-     "6148.TWO",
-     "1569.TWO",
-     "8089.TWO",
-     "5013.TWO",
-     "6221.TWO",
-     "6590.TWO",
-     "2355.TW",
-     "6672.TW",
-     "6108.TW",
-     "5202.TWO",
-     "7765.TW",
-     "9933.TW",
-     "6225.TW",
-     "6614.TW",
-     "3285.TWO",
-     "7767.TWO"
+    "date": "2026-12-02",
+    "sells": [
+     "6672.TW"
     ],
-    "slot": 33333.333333333336
+    "partial": {},
+    "notes": {},
+    "buys": [
+     "3701.TW"
+    ],
+    "slot": 32109.208992273198
    },
    "equity_hist": {
-    "2026-12-01": 1000000
+    "2026-12-01": 1000000,
+    "2026-12-02": 963276
    },
-   "trades": []
+   "trades": [
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2466.TW",
+     "shares": 71,
+     "price": 468.4,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "8099.TWO",
+     "shares": 170,
+     "price": 195.08,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "4174.TWO",
+     "shares": 460,
+     "price": 72.22,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2033.TW",
+     "shares": 501,
+     "price": 66.4,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6925.TWO",
+     "shares": 242,
+     "price": 137.41,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2468.TW",
+     "shares": 460,
+     "price": 72.22,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6957.TW",
+     "shares": 72,
+     "price": 459.37,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6140.TWO",
+     "shares": 912,
+     "price": 36.46,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6751.TWO",
+     "shares": 358,
+     "price": 92.78,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "5230.TWO",
+     "shares": 967,
+     "price": 34.4,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6708.TWO",
+     "shares": 448,
+     "price": 74.22,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6870.TWO",
+     "shares": 57,
+     "price": 579.73,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6199.TWO",
+     "shares": 190,
+     "price": 175.02,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "3609.TWO",
+     "shares": 1005,
+     "price": 33.1,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6148.TWO",
+     "shares": 646,
+     "price": 51.45,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "1569.TWO",
+     "shares": 387,
+     "price": 85.96,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "8089.TWO",
+     "shares": 1067,
+     "price": 31.19,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "5013.TWO",
+     "shares": 643,
+     "price": 51.75,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6221.TWO",
+     "shares": 849,
+     "price": 39.17,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6590.TWO",
+     "shares": 349,
+     "price": 95.18,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2355.TW",
+     "shares": 447,
+     "price": 74.42,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6672.TW",
+     "shares": 74,
+     "price": 443.83,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6108.TW",
+     "shares": 880,
+     "price": 37.81,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "5202.TWO",
+     "shares": 1737,
+     "price": 19.16,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "7765.TW",
+     "shares": 93,
+     "price": 355.06,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "9933.TW",
+     "shares": 552,
+     "price": 60.28,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6225.TW",
+     "shares": 389,
+     "price": 85.46,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6614.TW",
+     "shares": 626,
+     "price": 53.16,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "3285.TWO",
+     "shares": 525,
+     "price": 63.39,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "7767.TWO",
+     "shares": 484,
+     "price": 68.71,
+     "pnl": null,
+     "note": ""
+    }
+   ]
   },
   "🚀 動能 60 日": {
-   "cash": 1000000.0,
-   "positions": {},
+   "cash": 2513.4989300396483,
+   "positions": {
+    "2466.TW": {
+     "shares": 71,
+     "cost": 468.40099999999995,
+     "orig": 71,
+     "stage": 0
+    },
+    "8099.TWO": {
+     "shares": 170,
+     "cost": 195.0835,
+     "orig": 170,
+     "stage": 0
+    },
+    "4174.TWO": {
+     "shares": 460,
+     "cost": 72.216,
+     "orig": 460,
+     "stage": 0
+    },
+    "2033.TW": {
+     "shares": 501,
+     "cost": 66.3985969390869,
+     "orig": 501,
+     "stage": 0
+    },
+    "6925.TWO": {
+     "shares": 242,
+     "cost": 137.41099999999997,
+     "orig": 242,
+     "stage": 0
+    },
+    "2468.TW": {
+     "shares": 460,
+     "cost": 72.216,
+     "orig": 460,
+     "stage": 0
+    },
+    "6957.TW": {
+     "shares": 72,
+     "cost": 459.37399999999997,
+     "orig": 72,
+     "stage": 0
+    },
+    "6140.TWO": {
+     "shares": 912,
+     "cost": 36.459048469543454,
+     "orig": 912,
+     "stage": 0
+    },
+    "6751.TWO": {
+     "shares": 358,
+     "cost": 92.77749999999999,
+     "orig": 358,
+     "stage": 0
+    },
+    "5230.TWO": {
+     "shares": 967,
+     "cost": 34.40289923477172,
+     "orig": 967,
+     "stage": 0
+    },
+    "6708.TWO": {
+     "shares": 448,
+     "cost": 74.222,
+     "orig": 448,
+     "stage": 0
+    },
+    "6870.TWO": {
+     "shares": 57,
+     "cost": 579.7339999999999,
+     "orig": 57,
+     "stage": 0
+    },
+    "6199.TWO": {
+     "shares": 190,
+     "cost": 175.02349999999998,
+     "orig": 190,
+     "stage": 0
+    },
+    "3609.TWO": {
+     "shares": 1005,
+     "cost": 33.099,
+     "orig": 1005,
+     "stage": 0
+    },
+    "6148.TWO": {
+     "shares": 646,
+     "cost": 51.453899234771725,
+     "orig": 646,
+     "stage": 0
+    },
+    "1569.TWO": {
+     "shares": 387,
+     "cost": 85.95709693908691,
+     "orig": 387,
+     "stage": 0
+    },
+    "8089.TWO": {
+     "shares": 1067,
+     "cost": 31.193300382614133,
+     "orig": 1067,
+     "stage": 0
+    },
+    "5013.TWO": {
+     "shares": 643,
+     "cost": 51.75479846954345,
+     "orig": 643,
+     "stage": 0
+    },
+    "6221.TWO": {
+     "shares": 849,
+     "cost": 39.16714923477173,
+     "orig": 849,
+     "stage": 0
+    },
+    "6590.TWO": {
+     "shares": 349,
+     "cost": 95.18470153045654,
+     "orig": 349,
+     "stage": 0
+    },
+    "2355.TW": {
+     "shares": 447,
+     "cost": 74.4225969390869,
+     "orig": 447,
+     "stage": 0
+    },
+    "2221.TWO": {
+     "shares": 241,
+     "cost": 137.9125,
+     "orig": 241,
+     "stage": 0
+    },
+    "7717.TWO": {
+     "shares": 45,
+     "cost": 729.1809999999999,
+     "orig": 45,
+     "stage": 0
+    },
+    "6672.TW": {
+     "shares": 74,
+     "cost": 443.82749999999993,
+     "orig": 74,
+     "stage": 0
+    },
+    "6108.TW": {
+     "shares": 880,
+     "cost": 37.81310076522827,
+     "orig": 880,
+     "stage": 0
+    },
+    "5202.TWO": {
+     "shares": 1737,
+     "cost": 19.157300382614135,
+     "orig": 1737,
+     "stage": 0
+    },
+    "7765.TW": {
+     "shares": 93,
+     "cost": 355.06199999999995,
+     "orig": 93,
+     "stage": 0
+    },
+    "9933.TW": {
+     "shares": 552,
+     "cost": 60.28029846954345,
+     "orig": 552,
+     "stage": 0
+    },
+    "6225.TW": {
+     "shares": 389,
+     "cost": 85.4555969390869,
+     "orig": 389,
+     "stage": 0
+    },
+    "6614.TW": {
+     "shares": 626,
+     "cost": 53.15899999999999,
+     "orig": 626,
+     "stage": 0
+    }
+   },
    "pending": {
-    "date": "2026-12-01",
+    "date": "2026-12-02",
     "sells": [],
-    "buys": [
-     "2466.TW",
-     "8099.TWO",
-     "4174.TWO",
-     "2033.TW",
-     "6925.TWO",
-     "2468.TW",
-     "6957.TW",
-     "6140.TWO",
-     "6751.TWO",
-     "5230.TWO",
-     "6708.TWO",
-     "6870.TWO",
-     "6199.TWO",
-     "3609.TWO",
-     "6148.TWO",
-     "1569.TWO",
-     "8089.TWO",
-     "5013.TWO",
-     "6221.TWO",
-     "6590.TWO",
-     "2355.TW",
-     "2221.TWO",
-     "7717.TWO",
-     "6672.TW",
-     "6108.TW",
-     "5202.TWO",
-     "7765.TW",
-     "9933.TW",
-     "6225.TW",
-     "6614.TW"
-    ],
-    "slot": 33333.333333333336
+    "partial": {},
+    "notes": {},
+    "buys": [],
+    "slot": 32095.253478115887
    },
    "equity_hist": {
-    "2026-12-01": 1000000
+    "2026-12-01": 1000000,
+    "2026-12-02": 962858
    },
-   "trades": []
+   "trades": [
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2466.TW",
+     "shares": 71,
+     "price": 468.4,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "8099.TWO",
+     "shares": 170,
+     "price": 195.08,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "4174.TWO",
+     "shares": 460,
+     "price": 72.22,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2033.TW",
+     "shares": 501,
+     "price": 66.4,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6925.TWO",
+     "shares": 242,
+     "price": 137.41,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2468.TW",
+     "shares": 460,
+     "price": 72.22,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6957.TW",
+     "shares": 72,
+     "price": 459.37,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6140.TWO",
+     "shares": 912,
+     "price": 36.46,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6751.TWO",
+     "shares": 358,
+     "price": 92.78,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "5230.TWO",
+     "shares": 967,
+     "price": 34.4,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6708.TWO",
+     "shares": 448,
+     "price": 74.22,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6870.TWO",
+     "shares": 57,
+     "price": 579.73,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6199.TWO",
+     "shares": 190,
+     "price": 175.02,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "3609.TWO",
+     "shares": 1005,
+     "price": 33.1,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6148.TWO",
+     "shares": 646,
+     "price": 51.45,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "1569.TWO",
+     "shares": 387,
+     "price": 85.96,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "8089.TWO",
+     "shares": 1067,
+     "price": 31.19,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "5013.TWO",
+     "shares": 643,
+     "price": 51.75,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6221.TWO",
+     "shares": 849,
+     "price": 39.17,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6590.TWO",
+     "shares": 349,
+     "price": 95.18,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2355.TW",
+     "shares": 447,
+     "price": 74.42,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2221.TWO",
+     "shares": 241,
+     "price": 137.91,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "7717.TWO",
+     "shares": 45,
+     "price": 729.18,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6672.TW",
+     "shares": 74,
+     "price": 443.83,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6108.TW",
+     "shares": 880,
+     "price": 37.81,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "5202.TWO",
+     "shares": 1737,
+     "price": 19.16,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "7765.TW",
+     "shares": 93,
+     "price": 355.06,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "9933.TW",
+     "shares": 552,
+     "price": 60.28,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6225.TW",
+     "shares": 389,
+     "price": 85.46,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6614.TW",
+     "shares": 626,
+     "price": 53.16,
+     "pnl": null,
+     "note": ""
+    }
+   ]
   },
   "📈 通道突破 20 日": {
-   "cash": 1000000.0,
-   "positions": {},
+   "cash": 2144.8702671971405,
+   "positions": {
+    "2466.TW": {
+     "shares": 71,
+     "cost": 468.40099999999995,
+     "orig": 71,
+     "stage": 0
+    },
+    "6925.TWO": {
+     "shares": 242,
+     "cost": 137.41099999999997,
+     "orig": 242,
+     "stage": 0
+    },
+    "6140.TWO": {
+     "shares": 912,
+     "cost": 36.459048469543454,
+     "orig": 912,
+     "stage": 0
+    },
+    "5230.TWO": {
+     "shares": 967,
+     "cost": 34.40289923477172,
+     "orig": 967,
+     "stage": 0
+    },
+    "6870.TWO": {
+     "shares": 57,
+     "cost": 579.7339999999999,
+     "orig": 57,
+     "stage": 0
+    },
+    "6199.TWO": {
+     "shares": 190,
+     "cost": 175.02349999999998,
+     "orig": 190,
+     "stage": 0
+    },
+    "3609.TWO": {
+     "shares": 1005,
+     "cost": 33.099,
+     "orig": 1005,
+     "stage": 0
+    },
+    "6590.TWO": {
+     "shares": 349,
+     "cost": 95.18470153045654,
+     "orig": 349,
+     "stage": 0
+    },
+    "2355.TW": {
+     "shares": 447,
+     "cost": 74.4225969390869,
+     "orig": 447,
+     "stage": 0
+    },
+    "7717.TWO": {
+     "shares": 45,
+     "cost": 729.1809999999999,
+     "orig": 45,
+     "stage": 0
+    },
+    "6108.TW": {
+     "shares": 880,
+     "cost": 37.81310076522827,
+     "orig": 880,
+     "stage": 0
+    },
+    "7765.TW": {
+     "shares": 93,
+     "cost": 355.06199999999995,
+     "orig": 93,
+     "stage": 0
+    },
+    "9933.TW": {
+     "shares": 552,
+     "cost": 60.28029846954345,
+     "orig": 552,
+     "stage": 0
+    },
+    "6225.TW": {
+     "shares": 389,
+     "cost": 85.4555969390869,
+     "orig": 389,
+     "stage": 0
+    },
+    "6614.TW": {
+     "shares": 626,
+     "cost": 53.15899999999999,
+     "orig": 626,
+     "stage": 0
+    },
+    "3285.TWO": {
+     "shares": 525,
+     "cost": 63.389600765228266,
+     "orig": 525,
+     "stage": 0
+    },
+    "7767.TWO": {
+     "shares": 484,
+     "cost": 68.70549999999999,
+     "orig": 484,
+     "stage": 0
+    },
+    "2471.TW": {
+     "shares": 439,
+     "cost": 75.72649999999999,
+     "orig": 439,
+     "stage": 0
+    },
+    "2923.TW": {
+     "shares": 1070,
+     "cost": 31.092999999999996,
+     "orig": 1070,
+     "stage": 0
+    },
+    "2413.TW": {
+     "shares": 536,
+     "cost": 62.08570153045654,
+     "orig": 536,
+     "stage": 0
+    },
+    "6782.TW": {
+     "shares": 102,
+     "cost": 324.972,
+     "orig": 102,
+     "stage": 0
+    },
+    "5209.TWO": {
+     "shares": 158,
+     "cost": 210.62999999999997,
+     "orig": 158,
+     "stage": 0
+    },
+    "3715.TW": {
+     "shares": 195,
+     "cost": 170.51,
+     "orig": 195,
+     "stage": 0
+    },
+    "8432.TWO": {
+     "shares": 498,
+     "cost": 66.79979846954345,
+     "orig": 498,
+     "stage": 0
+    },
+    "2453.TW": {
+     "shares": 510,
+     "cost": 65.195,
+     "orig": 510,
+     "stage": 0
+    },
+    "1477.TW": {
+     "shares": 136,
+     "cost": 243.72899999999998,
+     "orig": 136,
+     "stage": 0
+    },
+    "1476.TW": {
+     "shares": 84,
+     "cost": 393.17599999999993,
+     "orig": 84,
+     "stage": 0
+    },
+    "6667.TWO": {
+     "shares": 122,
+     "cost": 272.816,
+     "orig": 122,
+     "stage": 0
+    },
+    "2480.TW": {
+     "shares": 173,
+     "cost": 192.07449999999997,
+     "orig": 173,
+     "stage": 0
+    },
+    "8415.TWO": {
+     "shares": 731,
+     "cost": 45.486048469543455,
+     "orig": 731,
+     "stage": 0
+    }
+   },
    "pending": {
-    "date": "2026-12-01",
+    "date": "2026-12-02",
     "sells": [],
-    "buys": [
-     "2466.TW",
-     "6925.TWO",
-     "6140.TWO",
-     "5230.TWO",
-     "6870.TWO",
-     "6199.TWO",
-     "3609.TWO",
-     "6590.TWO",
-     "2355.TW",
-     "7717.TWO",
-     "6108.TW",
-     "7765.TW",
-     "9933.TW",
-     "6225.TW",
-     "6614.TW",
-     "3285.TWO",
-     "7767.TWO",
-     "2471.TW",
-     "2923.TW",
-     "2413.TW",
-     "6782.TW",
-     "5209.TWO",
-     "3715.TW",
-     "8432.TWO",
-     "2453.TW",
-     "1477.TW",
-     "1476.TW",
-     "6667.TWO",
-     "2480.TW",
-     "8415.TWO"
-    ],
-    "slot": 33333.333333333336
+    "partial": {},
+    "notes": {},
+    "buys": [],
+    "slot": 32610.623996267208
    },
    "equity_hist": {
-    "2026-12-01": 1000000
+    "2026-12-01": 1000000,
+    "2026-12-02": 978319
    },
-   "trades": []
+   "trades": [
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2466.TW",
+     "shares": 71,
+     "price": 468.4,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6925.TWO",
+     "shares": 242,
+     "price": 137.41,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6140.TWO",
+     "shares": 912,
+     "price": 36.46,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "5230.TWO",
+     "shares": 967,
+     "price": 34.4,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6870.TWO",
+     "shares": 57,
+     "price": 579.73,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6199.TWO",
+     "shares": 190,
+     "price": 175.02,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "3609.TWO",
+     "shares": 1005,
+     "price": 33.1,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6590.TWO",
+     "shares": 349,
+     "price": 95.18,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2355.TW",
+     "shares": 447,
+     "price": 74.42,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "7717.TWO",
+     "shares": 45,
+     "price": 729.18,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6108.TW",
+     "shares": 880,
+     "price": 37.81,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "7765.TW",
+     "shares": 93,
+     "price": 355.06,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "9933.TW",
+     "shares": 552,
+     "price": 60.28,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6225.TW",
+     "shares": 389,
+     "price": 85.46,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6614.TW",
+     "shares": 626,
+     "price": 53.16,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "3285.TWO",
+     "shares": 525,
+     "price": 63.39,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "7767.TWO",
+     "shares": 484,
+     "price": 68.71,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2471.TW",
+     "shares": 439,
+     "price": 75.73,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2923.TW",
+     "shares": 1070,
+     "price": 31.09,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2413.TW",
+     "shares": 536,
+     "price": 62.09,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6782.TW",
+     "shares": 102,
+     "price": 324.97,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "5209.TWO",
+     "shares": 158,
+     "price": 210.63,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "3715.TW",
+     "shares": 195,
+     "price": 170.51,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "8432.TWO",
+     "shares": 498,
+     "price": 66.8,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2453.TW",
+     "shares": 510,
+     "price": 65.19,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "1477.TW",
+     "shares": 136,
+     "price": 243.73,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "1476.TW",
+     "shares": 84,
+     "price": 393.18,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6667.TWO",
+     "shares": 122,
+     "price": 272.82,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2480.TW",
+     "shares": 173,
+     "price": 192.07,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "8415.TWO",
+     "shares": 731,
+     "price": 45.49,
+     "pnl": null,
+     "note": ""
+    }
+   ]
   },
   "🔄 RSI 超賣反彈": {
-   "cash": 1000000.0,
-   "positions": {},
+   "cash": 1707.6372464738452,
+   "positions": {
+    "8227.TWO": {
+     "shares": 146,
+     "cost": 226.67799999999997,
+     "orig": 146,
+     "stage": 0
+    },
+    "4556.TWO": {
+     "shares": 347,
+     "cost": 95.78649999999999,
+     "orig": 347,
+     "stage": 0
+    },
+    "2305.TW": {
+     "shares": 918,
+     "cost": 36.25845153045654,
+     "orig": 918,
+     "stage": 0
+    },
+    "6416.TW": {
+     "shares": 277,
+     "cost": 119.85849999999999,
+     "orig": 277,
+     "stage": 0
+    },
+    "6426.TW": {
+     "shares": 113,
+     "cost": 292.37449999999995,
+     "orig": 113,
+     "stage": 0
+    },
+    "5465.TWO": {
+     "shares": 1174,
+     "cost": 28.334749999999996,
+     "orig": 1174,
+     "stage": 0
+    },
+    "6021.TWO": {
+     "shares": 773,
+     "cost": 43.02870153045654,
+     "orig": 773,
+     "stage": 0
+    },
+    "2069.TW": {
+     "shares": 1439,
+     "cost": 23.119149234771726,
+     "orig": 1439,
+     "stage": 0
+    },
+    "1560.TW": {
+     "shares": 43,
+     "cost": 772.31,
+     "orig": 43,
+     "stage": 0
+    },
+    "6811.TWO": {
+     "shares": 134,
+     "cost": 248.24249999999998,
+     "orig": 134,
+     "stage": 0
+    },
+    "6945.TWO": {
+     "shares": 316,
+     "cost": 105.31499999999998,
+     "orig": 316,
+     "stage": 0
+    },
+    "3044.TW": {
+     "shares": 60,
+     "cost": 546.635,
+     "orig": 60,
+     "stage": 0
+    },
+    "6834.TW": {
+     "shares": 328,
+     "cost": 101.30299999999998,
+     "orig": 328,
+     "stage": 0
+    },
+    "2030.TW": {
+     "shares": 1394,
+     "cost": 23.871399234771726,
+     "orig": 1394,
+     "stage": 0
+    },
+    "6902.TW": {
+     "shares": 259,
+     "cost": 128.384,
+     "orig": 259,
+     "stage": 0
+    },
+    "2444.TW": {
+     "shares": 2936,
+     "cost": 11.333900191307066,
+     "orig": 2936,
+     "stage": 0
+    },
+    "2006.TW": {
+     "shares": 387,
+     "cost": 85.95709693908691,
+     "orig": 387,
+     "stage": 0
+    },
+    "2636.TW": {
+     "shares": 467,
+     "cost": 71.213,
+     "orig": 467,
+     "stage": 0
+    },
+    "3031.TW": {
+     "shares": 1319,
+     "cost": 25.225449617385863,
+     "orig": 1319,
+     "stage": 0
+    },
+    "6278.TW": {
+     "shares": 159,
+     "cost": 208.62399999999997,
+     "orig": 159,
+     "stage": 0
+    },
+    "4566.TW": {
+     "shares": 488,
+     "cost": 68.10370153045653,
+     "orig": 488,
+     "stage": 0
+    },
+    "2801.TW": {
+     "shares": 1283,
+     "cost": 25.927550382614132,
+     "orig": 1283,
+     "stage": 0
+    },
+    "3518.TW": {
+     "shares": 986,
+     "cost": 33.75095153045654,
+     "orig": 986,
+     "stage": 0
+    },
+    "9917.TW": {
+     "shares": 316,
+     "cost": 105.31499999999998,
+     "orig": 316,
+     "stage": 0
+    },
+    "3114.TWO": {
+     "shares": 1017,
+     "cost": 32.69779846954345,
+     "orig": 1017,
+     "stage": 0
+    },
+    "2020.TW": {
+     "shares": 1522,
+     "cost": 21.865399234771726,
+     "orig": 1522,
+     "stage": 0
+    },
+    "6136.TW": {
+     "shares": 1360,
+     "cost": 24.473199617385863,
+     "orig": 1360,
+     "stage": 0
+    },
+    "9925.TW": {
+     "shares": 836,
+     "cost": 39.76895153045654,
+     "orig": 836,
+     "stage": 0
+    },
+    "3268.TWO": {
+     "shares": 1880,
+     "cost": 17.702949617385862,
+     "orig": 1880,
+     "stage": 0
+    },
+    "6156.TWO": {
+     "shares": 1572,
+     "cost": 21.163300382614132,
+     "orig": 1572,
+     "stage": 0
+    }
+   },
    "pending": {
-    "date": "2026-12-01",
-    "sells": [],
-    "buys": [
-     "8227.TWO",
-     "4556.TWO",
-     "2305.TW",
-     "6416.TW",
-     "6426.TW",
-     "5465.TWO",
-     "6021.TWO",
-     "2069.TW",
-     "1560.TW",
-     "6811.TWO",
-     "6945.TWO",
-     "3044.TW",
-     "6834.TW",
-     "2030.TW",
-     "6902.TW",
-     "2444.TW",
-     "2006.TW",
-     "2636.TW",
-     "3031.TW",
-     "6278.TW",
-     "4566.TW",
-     "2801.TW",
-     "3518.TW",
-     "9917.TW",
-     "3114.TWO",
-     "2020.TW",
-     "6136.TW",
-     "9925.TW",
-     "3268.TWO",
-     "6156.TWO"
+    "date": "2026-12-02",
+    "sells": [
+     "3518.TW"
     ],
-    "slot": 33333.333333333336
+    "partial": {},
+    "notes": {},
+    "buys": [
+     "3631.TWO"
+    ],
+    "slot": 32287.727677197727
    },
    "equity_hist": {
-    "2026-12-01": 1000000
+    "2026-12-01": 1000000,
+    "2026-12-02": 968632
    },
-   "trades": []
+   "trades": [
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "8227.TWO",
+     "shares": 146,
+     "price": 226.68,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "4556.TWO",
+     "shares": 347,
+     "price": 95.79,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2305.TW",
+     "shares": 918,
+     "price": 36.26,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6416.TW",
+     "shares": 277,
+     "price": 119.86,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6426.TW",
+     "shares": 113,
+     "price": 292.37,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "5465.TWO",
+     "shares": 1174,
+     "price": 28.33,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6021.TWO",
+     "shares": 773,
+     "price": 43.03,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2069.TW",
+     "shares": 1439,
+     "price": 23.12,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "1560.TW",
+     "shares": 43,
+     "price": 772.31,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6811.TWO",
+     "shares": 134,
+     "price": 248.24,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6945.TWO",
+     "shares": 316,
+     "price": 105.31,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "3044.TW",
+     "shares": 60,
+     "price": 546.63,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6834.TW",
+     "shares": 328,
+     "price": 101.3,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2030.TW",
+     "shares": 1394,
+     "price": 23.87,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6902.TW",
+     "shares": 259,
+     "price": 128.38,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2444.TW",
+     "shares": 2936,
+     "price": 11.33,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2006.TW",
+     "shares": 387,
+     "price": 85.96,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2636.TW",
+     "shares": 467,
+     "price": 71.21,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "3031.TW",
+     "shares": 1319,
+     "price": 25.23,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6278.TW",
+     "shares": 159,
+     "price": 208.62,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "4566.TW",
+     "shares": 488,
+     "price": 68.1,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2801.TW",
+     "shares": 1283,
+     "price": 25.93,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "3518.TW",
+     "shares": 986,
+     "price": 33.75,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "9917.TW",
+     "shares": 316,
+     "price": 105.31,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "3114.TWO",
+     "shares": 1017,
+     "price": 32.7,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2020.TW",
+     "shares": 1522,
+     "price": 21.87,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6136.TW",
+     "shares": 1360,
+     "price": 24.47,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "9925.TW",
+     "shares": 836,
+     "price": 39.77,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "3268.TWO",
+     "shares": 1880,
+     "price": 17.7,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6156.TWO",
+     "shares": 1572,
+     "price": 21.16,
+     "pnl": null,
+     "note": ""
+    }
+   ]
   },
   "🎯 布林通道均值回歸": {
+   "cash": 1435.0309057951163,
+   "positions": {
+    "6221.TWO": {
+     "shares": 849,
+     "cost": 39.16714923477173,
+     "orig": 849,
+     "stage": 0
+    },
+    "2221.TWO": {
+     "shares": 241,
+     "cost": 137.9125,
+     "orig": 241,
+     "stage": 0
+    },
+    "6672.TW": {
+     "shares": 74,
+     "cost": 443.82749999999993,
+     "orig": 74,
+     "stage": 0
+    },
+    "4924.TWO": {
+     "shares": 2242,
+     "cost": 14.844400191307066,
+     "orig": 2242,
+     "stage": 0
+    },
+    "3597.TWO": {
+     "shares": 948,
+     "cost": 35.105,
+     "orig": 948,
+     "stage": 0
+    },
+    "1709.TW": {
+     "shares": 751,
+     "cost": 44.28245153045654,
+     "orig": 751,
+     "stage": 0
+    },
+    "4720.TW": {
+     "shares": 1365,
+     "cost": 24.372899234771726,
+     "orig": 1365,
+     "stage": 0
+    },
+    "4526.TW": {
+     "shares": 780,
+     "cost": 42.6275,
+     "orig": 780,
+     "stage": 0
+    },
+    "6233.TWO": {
+     "shares": 1242,
+     "cost": 26.78010076522827,
+     "orig": 1242,
+     "stage": 0
+    },
+    "3354.TWO": {
+     "shares": 970,
+     "cost": 34.30260076522827,
+     "orig": 970,
+     "stage": 0
+    },
+    "3287.TWO": {
+     "shares": 682,
+     "cost": 48.74579846954345,
+     "orig": 682,
+     "stage": 0
+    },
+    "4960.TW": {
+     "shares": 1252,
+     "cost": 26.579499999999996,
+     "orig": 1252,
+     "stage": 0
+    },
+    "4770.TW": {
+     "shares": 127,
+     "cost": 261.78299999999996,
+     "orig": 127,
+     "stage": 0
+    },
+    "2305.TW": {
+     "shares": 918,
+     "cost": 36.25845153045654,
+     "orig": 918,
+     "stage": 0
+    },
+    "1528.TW": {
+     "shares": 1415,
+     "cost": 23.52035076522827,
+     "orig": 1415,
+     "stage": 0
+    },
+    "4903.TWO": {
+     "shares": 772,
+     "cost": 43.07885076522827,
+     "orig": 772,
+     "stage": 0
+    },
+    "5465.TWO": {
+     "shares": 1174,
+     "cost": 28.334749999999996,
+     "orig": 1174,
+     "stage": 0
+    },
+    "6021.TWO": {
+     "shares": 773,
+     "cost": 43.02870153045654,
+     "orig": 773,
+     "stage": 0
+    },
+    "2069.TW": {
+     "shares": 1439,
+     "cost": 23.119149234771726,
+     "orig": 1439,
+     "stage": 0
+    },
+    "4155.TW": {
+     "shares": 2061,
+     "cost": 16.148300382614135,
+     "orig": 2061,
+     "stage": 0
+    },
+    "4927.TW": {
+     "shares": 697,
+     "cost": 47.74279846954345,
+     "orig": 697,
+     "stage": 0
+    },
+    "3467.TWO": {
+     "shares": 614,
+     "cost": 54.16199999999999,
+     "orig": 614,
+     "stage": 0
+    },
+    "2034.TW": {
+     "shares": 1508,
+     "cost": 22.066,
+     "orig": 1508,
+     "stage": 0
+    },
+    "6689.TW": {
+     "shares": 488,
+     "cost": 68.204,
+     "orig": 488,
+     "stage": 0
+    },
+    "3045.TW": {
+     "shares": 269,
+     "cost": 123.36899999999999,
+     "orig": 269,
+     "stage": 0
+    },
+    "6945.TWO": {
+     "shares": 316,
+     "cost": 105.31499999999998,
+     "orig": 316,
+     "stage": 0
+    },
+    "4563.TWO": {
+     "shares": 677,
+     "cost": 49.09685076522827,
+     "orig": 677,
+     "stage": 0
+    },
+    "2892.TW": {
+     "shares": 864,
+     "cost": 38.51520153045654,
+     "orig": 864,
+     "stage": 0
+    },
+    "3443.TW": {
+     "shares": 5,
+     "cost": 6584.695,
+     "orig": 5,
+     "stage": 0
+    },
+    "2030.TW": {
+     "shares": 1394,
+     "cost": 23.871399234771726,
+     "orig": 1394,
+     "stage": 0
+    }
+   },
+   "pending": {
+    "date": "2026-12-02",
+    "sells": [
+     "4563.TWO",
+     "6221.TWO"
+    ],
+    "partial": {},
+    "notes": {},
+    "buys": [
+     "6245.TWO",
+     "3268.TWO"
+    ],
+    "slot": 31859.257812597752
+   },
+   "equity_hist": {
+    "2026-12-01": 1000000,
+    "2026-12-02": 955778
+   },
+   "trades": [
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6221.TWO",
+     "shares": 849,
+     "price": 39.17,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2221.TWO",
+     "shares": 241,
+     "price": 137.91,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6672.TW",
+     "shares": 74,
+     "price": 443.83,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "4924.TWO",
+     "shares": 2242,
+     "price": 14.84,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "3597.TWO",
+     "shares": 948,
+     "price": 35.1,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "1709.TW",
+     "shares": 751,
+     "price": 44.28,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "4720.TW",
+     "shares": 1365,
+     "price": 24.37,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "4526.TW",
+     "shares": 780,
+     "price": 42.63,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6233.TWO",
+     "shares": 1242,
+     "price": 26.78,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "3354.TWO",
+     "shares": 970,
+     "price": 34.3,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "3287.TWO",
+     "shares": 682,
+     "price": 48.75,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "4960.TW",
+     "shares": 1252,
+     "price": 26.58,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "4770.TW",
+     "shares": 127,
+     "price": 261.78,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2305.TW",
+     "shares": 918,
+     "price": 36.26,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "1528.TW",
+     "shares": 1415,
+     "price": 23.52,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "4903.TWO",
+     "shares": 772,
+     "price": 43.08,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "5465.TWO",
+     "shares": 1174,
+     "price": 28.33,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6021.TWO",
+     "shares": 773,
+     "price": 43.03,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2069.TW",
+     "shares": 1439,
+     "price": 23.12,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "4155.TW",
+     "shares": 2061,
+     "price": 16.15,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "4927.TW",
+     "shares": 697,
+     "price": 47.74,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "3467.TWO",
+     "shares": 614,
+     "price": 54.16,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2034.TW",
+     "shares": 1508,
+     "price": 22.07,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6689.TW",
+     "shares": 488,
+     "price": 68.2,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "3045.TW",
+     "shares": 269,
+     "price": 123.37,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "6945.TWO",
+     "shares": 316,
+     "price": 105.31,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "4563.TWO",
+     "shares": 677,
+     "price": 49.1,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2892.TW",
+     "shares": 864,
+     "price": 38.52,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "3443.TW",
+     "shares": 5,
+     "price": 6584.69,
+     "pnl": null,
+     "note": ""
+    },
+    {
+     "date": "2026-12-02",
+     "side": "買",
+     "ticker": "2030.TW",
+     "shares": 1394,
+     "price": 23.87,
+     "pnl": null,
+     "note": ""
+    }
+   ]
+  },
+  "🎯 我的V3（10點量價＋停利10-20%/停損10%）": {
    "cash": 1000000.0,
    "positions": {},
    "pending": {
-    "date": "2026-12-01",
+    "date": "2026-12-02",
     "sells": [],
+    "partial": {},
+    "notes": {
+     "6443.TW": "8星 +9.9% 族群[太陽能]3檔",
+     "4576.TW": "8星 +6.2% 族群[電機/工具機]4檔",
+     "1808.TW": "8星 +4.1% 族群[營建/代銷]4檔",
+     "6609.TWO": "7星 +10.0% 族群[電機/工具機]4檔",
+     "4934.TW": "7星 +3.6% 族群[太陽能]3檔",
+     "3576.TW": "7星 +3.3% 族群[太陽能]3檔",
+     "6186.TWO": "7星 +1.6% 族群[營建/代銷]4檔",
+     "1591.TWO": "6星 +2.7% 族群[電機/工具機]4檔",
+     "4540.TW": "6星 +2.4% 族群[電機/工具機]4檔",
+     "5522.TW": "6星 +1.6% 族群[營建/代銷]4檔",
+     "2548.TW": "6星 +0.3% 族群[營建/代銷]4檔"
+    },
     "buys": [
-     "6221.TWO",
-     "2221.TWO",
-     "6672.TW",
-     "4924.TWO",
-     "3597.TWO",
-     "1709.TW",
-     "4720.TW",
-     "4526.TW",
-     "6233.TWO",
-     "3354.TWO",
-     "3287.TWO",
-     "4960.TW",
-     "4770.TW",
-     "2305.TW",
-     "1528.TW",
-     "4903.TWO",
-     "5465.TWO",
-     "6021.TWO",
-     "2069.TW",
-     "4155.TW",
-     "4927.TW",
-     "3467.TWO",
-     "2034.TW",
-     "6689.TW",
-     "3045.TW",
-     "6945.TWO",
-     "4563.TWO",
-     "2892.TW",
-     "3443.TW",
-     "2030.TW"
+     "6443.TW",
+     "4576.TW",
+     "1808.TW",
+     "6609.TWO",
+     "4934.TW",
+     "3576.TW",
+     "6186.TWO",
+     "1591.TWO",
+     "4540.TW",
+     "5522.TW",
+     "2548.TW"
     ],
     "slot": 33333.333333333336
    },
    "equity_hist": {
-    "2026-12-01": 1000000
+    "2026-12-02": 1000000
    },
-   "trades": []
+   "trades": [],
+   "cooldown": {}
   }
  },
- "bench": null
+ "bench": {
+  "base": 97.30000305175781,
+  "hist": {
+   "2026-12-02": 1000000
+  }
+ }
 }
