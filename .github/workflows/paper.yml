@@ -22,6 +22,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main            # 一律用最新版（重跑時才不會拿到舊版本）
 
       - uses: actions/setup-python@v5
         with:
@@ -38,11 +40,16 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add paper_state.json paper_dashboard.html
-          git diff --cached --quiet && exit 0
-          git commit -m "模擬盤更新 $(date -u +%F)"
+          [ -f paper_state.json ] || exit 0
           for i in 1 2 3; do
-            git pull --rebase origin main && git push && exit 0
+            mkdir -p /tmp/keep && cp paper_state.json paper_dashboard.html /tmp/keep/
+            git fetch origin main
+            git checkout -f -B main origin/main
+            cp /tmp/keep/paper_state.json /tmp/keep/paper_dashboard.html .
+            git add paper_state.json paper_dashboard.html
+            git diff --cached --quiet && exit 0
+            git commit -m "模擬盤更新 $(date -u +%F)"
+            git push origin main && exit 0
             sleep 5
           done
           exit 1
