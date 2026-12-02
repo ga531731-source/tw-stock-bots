@@ -21,6 +21,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main            # 一律用最新版（重跑時才不會拿到舊版本）
 
       - name: 確認 tw_bots2.py 是最新版（含 4 個新策略）
         run: |
@@ -46,11 +48,15 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add results2.html
-          git diff --cached --quiet && exit 0
-          git commit -m "回測結果 $(date -u +%F)"
           for i in 1 2 3; do
-            git pull --rebase origin main && git push && exit 0
+            cp results2.html /tmp/results2.html
+            git fetch origin main
+            git checkout -f -B main origin/main
+            cp /tmp/results2.html results2.html
+            git add results2.html
+            git diff --cached --quiet && exit 0
+            git commit -m "回測結果 $(date -u +%F)"
+            git push origin main && exit 0
             sleep 5
           done
           exit 1
