@@ -1,0 +1,69 @@
+name: 台股V3回測
+
+on:
+  workflow_dispatch:         # 只有手動按鈕才會執行
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: paper-trading       # 和每日模擬盤共用，避免兩個同時更新網頁
+  cancel-in-progress: false
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 確認 tw_bots2.py 是含 V3 的新版
+        run: |
+          grep -q "v3_scores" tw_bots2.py || { echo "repo 裡的 tw_bots2.py 不是含 V3 的新版，請重新上傳"; exit 1; }
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: 安裝套件
+        run: pip install -r requirements.txt
+
+      - name: 執行 V3 回測（下載歷史資料，約 10~20 分鐘）
+        run: python tw_bots2.py --v3
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results2
+          path: results2.html
+
+      - name: 把結果存回 repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results2.html
+          git diff --cached --quiet && exit 0
+          git commit -m "V3 回測結果 $(date -u +%F)"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            sleep 5
+          done
+          exit 1
+
+      - name: 準備網頁
+        run: |
+          mkdir -p site
+          cp results2.html site/results2.html
+          cp paper_dashboard.html site/index.html || echo "<p>尚無資料</p>" > site/index.html
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
