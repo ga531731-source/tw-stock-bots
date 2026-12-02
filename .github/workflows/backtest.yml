@@ -1,4 +1,4 @@
-name: 台股V3回測
+name: 台股回測
 
 on:
   workflow_dispatch:         # 只有手動按鈕才會執行
@@ -22,9 +22,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: 確認 tw_bots2.py 是含 V3 的新版
+      - name: 確認 tw_bots2.py 是最新版（含 4 個新策略）
         run: |
-          grep -q "v3_scores" tw_bots2.py || { echo "repo 裡的 tw_bots2.py 不是含 V3 的新版，請重新上傳"; exit 1; }
+          grep -q "BOTS2" tw_bots2.py || { echo "repo 裡的 tw_bots2.py 不是最新版，請重新上傳"; exit 1; }
 
       - uses: actions/setup-python@v5
         with:
@@ -34,8 +34,8 @@ jobs:
       - name: 安裝套件
         run: pip install -r requirements.txt
 
-      - name: 執行 V3 回測（下載歷史資料，約 10~20 分鐘）
-        run: python tw_bots2.py --v3
+      - name: 執行回測（下載歷史資料，約 10~20 分鐘）
+        run: python tw_bots2.py
 
       - uses: actions/upload-artifact@v4
         with:
@@ -48,7 +48,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add results2.html
           git diff --cached --quiet && exit 0
-          git commit -m "V3 回測結果 $(date -u +%F)"
+          git commit -m "回測結果 $(date -u +%F)"
           for i in 1 2 3; do
             git pull --rebase origin main && git push && exit 0
             sleep 5
