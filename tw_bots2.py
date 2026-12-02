@@ -1,7 +1,7 @@
 """
 tw_bots2.py — 進階版（需與 tw_bots.py 放在同一個資料夾）
 
-  python tw_bots2.py                # 實戰版回測：最多持 30 檔 + 滑價 + 0050 對照 + 分時段 → results2.html
+  python tw_bots2.py                # 實戰版回測：6 個機器人（2 保留 + 4 新策略）+ 0050 對照 + 分時段 → results2.html
   python tw_bots2.py --v3           # 同上，並加入「我的 V3」機器人（要下載完整 開高低收量，第一次較久；需要族群檔 groups.csv）
   python tw_bots2.py --paper        # 每日模擬盤（含我的 V3）：盤後執行，隔天開盤價成交 → paper_dashboard.html
   python tw_bots2.py --paper-reset  # 清掉模擬盤，重新開始
@@ -56,6 +56,85 @@ GROUP_FILES = ["groups.csv", "groups.xlsx", "紀錄999.xlsm"]   # 依序尋找�
 
 
 # =====================================================================
+# 機器人清單：保留贏過 0050 總報酬的 2 個，其餘換成 4 個新策略（都只用收盤價）
+# =====================================================================
+INCLUDE_V3_PAPER = False   # 每日模擬盤是否包含「我的V3」（回測用 --v3 另外加入）
+
+
+def s_high52(c, near=0.95, n=250):
+    """52 週高點動能：股價在 52 週高點 5% 內且站上 50MA 才買；跌破 50MA 出場。"""
+    hi = c.rolling(n, min_periods=200).max()
+    ma50 = c.rolling(50).mean()
+    enter = ((c >= near * hi) & (c > ma50)).values
+    leave = (c < ma50).values
+    pos, out = 0, []
+    for e, x in zip(enter, leave):
+        if pos == 0 and e:
+            pos = 1
+        elif pos == 1 and x:
+            pos = 0
+        out.append(pos)
+    return pd.Series(out, index=c.index)
+
+
+def s_mom_core(c):
+    """6 個月動能為正且站上 100MA（搭配大盤濾網使用：0050 在 200MA 之下就全部空手）。"""
+    return ((c.pct_change(120, fill_method=None) > 0) & (c > c.rolling(100).mean())).astype(int)
+
+
+def s_turtle(c, n_in=55, n_out=20):
+    """海龜 55/20：收盤突破前 55 日高點買進，跌破前 20 日低點出場（比 20 日通道慢、交易少）。"""
+    hi = c.rolling(n_in).max().shift(1).values
+    lo = c.rolling(n_out).min().shift(1).values
+    pos, out = 0, []
+    for p, h, l in zip(c.values, hi, lo):
+        if pos == 0 and h == h and p > h:
+            pos = 1
+        elif pos == 1 and l == l and p < l:
+            pos = 0
+        out.append(pos)
+    return pd.Series(out, index=c.index)
+
+
+def s_trend(c):
+    """趨勢模板：50MA > 150MA > 200MA 多頭排列、200MA 走揚、距 52 週高點 25% 內、比 52 週低點高 25% 以上。"""
+    ma50, ma150, ma200 = (c.rolling(n).mean() for n in (50, 150, 200))
+    hi = c.rolling(250, min_periods=200).max()
+    lo = c.rolling(250, min_periods=200).min()
+    return ((c > ma50) & (ma50 > ma150) & (ma150 > ma200) & (ma200 > ma200.shift(20))
+            & (c >= 0.75 * hi) & (c >= 1.25 * lo)).astype(int)
+
+
+BOTS2 = {
+    "📈 通道突破 20 日": {"fn": tb.s_breakout},                 # 保留（總報酬贏 0050）
+    "🚀 動能 60 日": {"fn": tb.s_momentum},                     # 保留（總報酬贏 0050）
+    "🏔️ 52週高點動能": {"fn": s_high52},
+    "🛡️ 動能＋大盤濾網": {"fn": s_mom_core, "market": True},
+    "🐢 海龜 55/20 突破": {"fn": s_turtle},
+    "📐 趨勢模板（均線多頭）": {"fn": s_trend},
+}
+BOT_RULES = [
+    "🏔️ 52週高點動能：股價在 52 週高點 5% 內且站上 50MA 買進，跌破 50MA 賣出。",
+    "🛡️ 動能＋大盤濾網：6 個月動能為正且站上 100MA 買進；0050 跌到 200MA 以下時全部空手。",
+    "🐢 海龜 55/20：收盤突破前 55 日高點買進，跌破前 20 日低點賣出。",
+    "📐 趨勢模板：50/150/200MA 多頭排列、200MA 走揚、距 52 週高 25% 內、高於 52 週低 25% 以上。",
+    "同時有訊號太多時，一律挑 60 日動能最強的；已保留的兩個舊策略規則不變。",
+]
+
+
+def active_names():
+    return list(BOTS2.keys()) + ([V3_NAME] if INCLUDE_V3_PAPER else [])
+
+
+def _mkt_flag(mkt_ok, asof):
+    """大盤濾網在 asof 當天是否為多頭；沒有資料時保守視為空頭。"""
+    if mkt_ok is None:
+        return False
+    m = mkt_ok.loc[:asof]
+    return bool(m.iloc[-1]) if len(m) else False
+
+
+# =====================================================================
 # 資料下載（開高低收量）
 # =====================================================================
 def _split_fields(raw, chunk):
@@ -106,7 +185,7 @@ def download_ohlcv(tickers, start):
     return frames
 
 
-def download_recent(tickers, days=420):
+def download_recent(tickers, days=520):
     start = (datetime.now() - timedelta(days=days)).strftime("%Y-%m-%d")
     return download_ohlcv(tickers, start)
 
@@ -372,14 +451,18 @@ def simulate_v3(O, H, L, C, V, max_hold=MAX_HOLD, slip=SLIPPAGE, group_codes=Non
 # =====================================================================
 # 第 1 部分：實戰版回測（最多 MAX_HOLD 檔 + 滑價）
 # =====================================================================
-def build_signals(px):
-    """每個機器人、每檔股票的持倉訊號（收盤後產生）。"""
+def build_signals(px, mkt_ok=None):
+    """每個機器人、每檔股票的持倉訊號（收盤後產生）。market=True 的機器人會再套用大盤濾網。"""
     sigs = {}
-    for name, fn in tb.BOTS.items():
-        if fn is tb.s_buy_hold:
-            continue
-        cols = {t: fn(px[t].dropna()) for t in px.columns}
+    for name, spec in BOTS2.items():
+        cols = {t: spec["fn"](px[t].dropna()) for t in px.columns}
         sig = pd.DataFrame(cols).reindex(px.index).ffill().fillna(0).astype(bool)
+        if spec.get("market"):
+            if mkt_ok is None:
+                m = np.zeros(len(px), dtype=bool)
+            else:
+                m = mkt_ok.reindex(px.index).ffill().fillna(False).astype(bool).values
+            sig = pd.DataFrame(sig.values & m[:, None], index=sig.index, columns=sig.columns)
         sigs[name] = sig
     return sigs
 
@@ -468,7 +551,11 @@ def run_backtest2(demo=False, with_v3=False):
         px = pd.DataFrame(data).sort_index()
     print(f"\n{px.shape[1]} 檔標的，{px.index[0].date()} ~ {px.index[-1].date()}")
     score = px.ffill().pct_change(60, fill_method=None)
-    sigs = build_signals(px)
+    bench = load_bench(px.index, demo)
+    mkt_ok = (bench > bench.rolling(200).mean()) if bench is not None else None
+    if mkt_ok is None:
+        print("[警告] 沒有 0050 資料，大盤濾網機器人會一直空手。")
+    sigs = build_signals(px, mkt_ok)
 
     dailies, trades = {}, {}
     for name, sig in sigs.items():
@@ -480,7 +567,6 @@ def run_backtest2(demo=False, with_v3=False):
         dailies[V3_NAME], trades[V3_NAME] = simulate_v3(
             F["Open"], F["High"], F["Low"], F["Close"], F["Volume"], group_codes=groups)
 
-    bench = load_bench(px.index, demo)
     if bench is not None:
         b = bench.reindex(px.index).ffill().dropna()
         dailies["📌 0050 買進持有（真實對照）"] = b.pct_change().fillna(0)
@@ -561,9 +647,13 @@ def write_results2(df, curves, periods, with_v3=False):
                 f"<td>{st['報酬']*100:.0f}% <span class='note'>(回撤 {st['最大回撤']*100:.0f}%, 夏普 {st['夏普']:.2f})</span></td>")
         rows2 += f"<tr><td>{n}</td>{cells}</tr>"
     v3_note = f"<p class='note'>{v3_rule_text()} 停損以收盤價判斷、隔天開盤成交，跳空時實際虧損可能超過 10%。</p>" if with_v3 else ""
+    rules_html = "<p class='note'>" + "<br>".join(BOT_RULES) + "</p>"
+    gen_time = (datetime.now(timezone.utc) + timedelta(hours=8)).strftime("%Y-%m-%d %H:%M")
+    gen_note = (f"<p class='note'>📅 本頁產生時間：{gen_time}（台灣時間）｜V3 同族群規則："
+                + (f"開（至少 {V3_MIN_GROUP_SIGNALS} 檔）" if (with_v3 and V3_REQUIRE_GROUP) else "關／未含 V3") + "</p>")
     html = f"""<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>台股機器人實戰版</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script><style>{CSS}</style>
-<h2>台股機器人績效排行榜（實戰版）</h2>
+<h2>台股機器人績效排行榜（實戰版）</h2>{gen_note}{rules_html}
 <p class="note">每個機器人最多同時持有 {MAX_HOLD} 檔（每檔 1/{MAX_HOLD} 資金），已計入手續費、證交稅、單邊滑價 {SLIPPAGE*100:.1f}%，空手資金年息 {CASH_YIELD*100:.0f}%。
 同時有訊號太多時，其他機器人挑 60 日動能最強的；V3 依評分與漲幅排序。</p>{v3_note}
 <table><tr><th>機器人</th><th>總報酬</th><th>年化</th><th>最大回撤</th><th>夏普</th><th>買進次數</th></tr>{rows1}</table>
@@ -635,7 +725,7 @@ def fill_orders(bot, pend, opn_row, date_s, slip=SLIPPAGE):
                               "price": round(px_, 2), "pnl": None, "note": notes.get(t, "")})
 
 
-def decide(fn, bot, close, elig, asof, equity):
+def decide(spec, bot, close, elig, asof, equity, mflag=True):
     """依最新收盤算訊號，產生明天開盤要執行的訂單（原本 5 個機器人）。"""
     held = set(bot["positions"])
     sells, keep, cands = [], set(), []
@@ -647,7 +737,9 @@ def decide(fn, bot, close, elig, asof, equity):
             if t in held:
                 keep.add(t)
             continue
-        sig = int(fn(s).iloc[-1])
+        sig = int(spec["fn"](s).iloc[-1])
+        if sig and spec.get("market"):
+            sig = int(mflag)
         if t in held:
             (keep.add(t) if sig else sells.append(t))
         elif sig:
@@ -774,14 +866,17 @@ def paper_step(state, F, bench_close=None, groups=None):
             if close[t].notna().sum() >= 100 and (close[t] * vol[t]).tail(60).mean() >= tb.MIN_TURNOVER}
     if not state.get("start_date"):
         state["start_date"] = asof_s
-    for name, fn in tb.BOTS.items():
-        if fn is tb.s_buy_hold:
-            continue
+    mkt_ok = (bench_close > bench_close.rolling(200).mean()) if bench_close is not None else None
+    mflag = _mkt_flag(mkt_ok, asof)
+    if mkt_ok is None and any(sp.get("market") for sp in BOTS2.values()):
+        print("[警告] 沒有 0050 資料，大盤濾網機器人今天視為空頭（不進場）。")
+    for name, spec in BOTS2.items():
         bot = state["bots"].setdefault(name, new_bot())
-        _process_bot(bot, lambda b, eq, fn=fn: decide(fn, b, close, elig, asof, eq),
+        _process_bot(bot, lambda b, eq, spec=spec: decide(spec, b, close, elig, asof, eq, mflag),
                      close, opn, last, asof_s)
-    vbot = state["bots"].setdefault(V3_NAME, new_bot())
-    _process_bot(vbot, lambda b, eq: decide_v3(b, F, elig, asof, eq, groups), close, opn, last, asof_s)
+    if INCLUDE_V3_PAPER:
+        vbot = state["bots"].setdefault(V3_NAME, new_bot())
+        _process_bot(vbot, lambda b, eq: decide_v3(b, F, elig, asof, eq, groups), close, opn, last, asof_s)
 
     if bench_close is not None and asof in bench_close.index:
         if not state.get("bench"):
@@ -808,7 +903,7 @@ def save_state(state):
 
 def write_paper_html(state, names):
     nm = lambda t: f"{t.split('.')[0]} {names.get(t, '')}".strip()
-    bots = state["bots"]
+    bots = {n: b for n, b in state["bots"].items() if n in active_names()}   # 已淘汰的機器人紀錄仍保留在 json，只是不顯示
     dates = sorted({d for b in bots.values() for d in b["equity_hist"]})
     datasets = []
     for n, b in bots.items():
@@ -876,12 +971,14 @@ def run_paper():
         F = {k: v.iloc[:-1] for k, v in F.items()}
     bench = load_bench(F["Close"].index)
     state = load_state()
-    groups = load_groups() if V3_REQUIRE_GROUP else None
+    groups = load_groups() if (INCLUDE_V3_PAPER and V3_REQUIRE_GROUP) else None
     if paper_step(state, F, bench, groups):
         save_state(state)
         write_paper_html(state, names)
         print(f"\n模擬盤已更新到 {state['last_processed']}。用瀏覽器打開 paper_dashboard.html 查看。")
         for n, b in state["bots"].items():
+            if n not in active_names():
+                continue
             eq = list(b["equity_hist"].values())[-1]
             p = b["pending"]
             print(f"  {n}: 權益 {eq:,.0f}（{(eq / tb.INIT_CASH - 1) * 100:+.2f}%），持股 {len(b['positions'])}，"
