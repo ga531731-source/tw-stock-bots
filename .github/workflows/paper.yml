@@ -2,7 +2,7 @@ name: 台股機器人每日模擬盤
 
 on:
   schedule:
-    - cron: "0 8 * * 1-5"   # UTC 08:00 = 台灣時間 16:00，週一到週五
+    - cron: "17 8 * * 1-5"   # UTC 08:17 = 台灣時間 16:17，週一到週五
   workflow_dispatch:         # 允許手動按鈕執行
 
 permissions:
