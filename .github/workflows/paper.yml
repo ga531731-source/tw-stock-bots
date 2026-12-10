@@ -3,6 +3,7 @@ name: 台股機器人每日模擬盤
 on:
   schedule:
     - cron: "23 8 * * 1-5"  # UTC 08:23 = 台灣時間 16:23，週一到週五（避開整點，GitHub 整點最塞車）
+    - cron: "23 11 * * 1-5" # UTC 11:23 = 台灣時間 19:23，備用（同一天已處理過會自動跳過）
   workflow_dispatch:         # 允許手動按鈕執行
 
 permissions:
@@ -64,6 +65,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+      - name: 等 20 秒，讓 GitHub 登錄剛上傳的網頁檔案
+        run: sleep 20
       - id: deployment
         uses: actions/deploy-pages@v4
         continue-on-error: true
