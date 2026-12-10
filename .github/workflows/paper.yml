@@ -2,7 +2,7 @@ name: 台股機器人每日模擬盤
 
 on:
   schedule:
-    - cron: "17 8 * * 1-5"   # UTC 08:17 = 台灣時間 16:17，週一到週五
+    - cron: "23 8 * * 1-5"  # UTC 08:23 = 台灣時間 16:23，週一到週五（避開整點，GitHub 整點最塞車）
   workflow_dispatch:         # 允許手動按鈕執行
 
 permissions:
@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment3.outputs.page_url || steps.deployment2.outputs.page_url || steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -65,4 +65,18 @@ jobs:
         with:
           path: site
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: 發布失敗，等 1 分鐘後重試
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+      - id: deployment2
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: 再等 2 分鐘做最後一次重試
+        if: steps.deployment.outcome == 'failure' && steps.deployment2.outcome == 'failure'
+        run: sleep 120
+      - id: deployment3
+        if: steps.deployment.outcome == 'failure' && steps.deployment2.outcome == 'failure'
         uses: actions/deploy-pages@v4
