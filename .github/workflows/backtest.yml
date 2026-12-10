@@ -71,6 +71,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+      - name: 等 20 秒，讓 GitHub 登錄剛上傳的網頁檔案
+        run: sleep 20
       - id: deployment
         uses: actions/deploy-pages@v4
         continue-on-error: true
