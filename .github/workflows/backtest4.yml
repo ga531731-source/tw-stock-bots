@@ -16,17 +16,17 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements.txt
-      - run: python tw_bots3.py
+      - run: python tw_bots4.py
       - name: Commit result
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p /tmp/keep && cp results3.html /tmp/keep/
+          mkdir -p /tmp/keep && cp results4.html /tmp/keep/
           for i in 1 2 3; do
             git fetch origin main
             git checkout -f -B main origin/main
-            cp /tmp/keep/results3.html .
-            git add results3.html
+            cp /tmp/keep/results4.html .
+            git add results4.html
             git diff --cached --quiet && exit 0
             git commit -m "量能 A/B 回測結果"
             git push origin main && exit 0
