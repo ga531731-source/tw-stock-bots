@@ -105,7 +105,7 @@ def s_trend(c):
             & (c >= 0.75 * hi) & (c >= 1.25 * lo)).astype(int)
 
 
-  def s_union(c):
+def s_union(c):
     """聯集 OR：52週高點動能 或 趨勢模板，任一個持有訊號成立就持有，兩個都退出才賣。"""
     return ((s_high52(c) == 1) | (s_trend(c) == 1)).astype(int)
 
