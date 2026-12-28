@@ -14,7 +14,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-
           python-version: "3.11"
       - run: pip install -r requirements.txt
       - run: python tw_bots8.py
@@ -31,7 +30,6 @@ jobs:
             cp "/tmp/keep/$F" .
             git add "$F"
             git diff --cached --quiet && exit 0
-
             git commit -m "5日均量>1000張 回測結果"
             git push origin main && exit 0
             sleep 5
