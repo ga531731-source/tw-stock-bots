@@ -21,14 +21,15 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p /tmp/keep && cp results6.html /tmp/keep/
+          [ -f results7.html ] || { echo "results7.html 沒有產生"; exit 1; }
+          mkdir -p /tmp/keep && cp results7.html /tmp/keep/
           for i in 1 2 3; do
             git fetch origin main
             git checkout -f -B main origin/main
             cp /tmp/keep/results7.html .
             git add results7.html
             git diff --cached --quiet && exit 0
-            git commit -m "量能 A/B 回測結果"
+            git commit -m "週線 RSI 回測結果"
             git push origin main && exit 0
             sleep 5
           done
