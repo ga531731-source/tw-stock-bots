@@ -65,6 +65,7 @@ jobs:
           cp results5.html site/results5.html 2>/dev/null || true
           cp results6.html site/results6.html 2>/dev/null || true
           cp results7.html site/results6.html 2>/dev/null || true
+          cp results7.html site/results7.html 2>/dev/null || true
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
